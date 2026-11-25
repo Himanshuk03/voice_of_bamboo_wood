@@ -18,9 +18,9 @@ app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'Voice of Bamboo Wood API running' });
 });
 
-// Module routes will be added here one by one, for example:
-// app.use('/api/auth', require('./routes/auth.routes'));
+app.use('/api/auth', require('./routes/auth.routes'));
 
+app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
 app.use(errorHandler);
 
 module.exports = app;

@@ -1,7 +1,9 @@
 module.exports = (err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Something went wrong',
-  });
+  const status = err.status || 500;
+  const message =
+    status < 500 || process.env.NODE_ENV !== 'production'
+      ? err.message
+      : 'Something went wrong';
+  res.status(status).json({ success: false, message });
 };

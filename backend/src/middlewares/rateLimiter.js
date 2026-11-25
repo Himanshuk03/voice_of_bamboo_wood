@@ -1,0 +1,13 @@
+const rateLimit = require('express-rate-limit');
+
+const make = (limit, message) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { success: false, message },
+  });
+
+exports.otpLimiter = make(10, 'Too many OTP requests. Try again after 15 minutes.');
+exports.authLimiter = make(20, 'Too many attempts. Try again after 15 minutes.');

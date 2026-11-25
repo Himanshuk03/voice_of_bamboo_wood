@@ -1,0 +1,137 @@
+Microsoft Windows [Version 10.0.22631.6199]
+(c) Microsoft Corporation. All rights reserved.
+
+W:\infoCampus\voice_of_bamboo_wood>git --version
+git version 2.56.1.windows.1
+
+W:\infoCampus\voice_of_bamboo_wood>npm -v
+11.6.2
+
+W:\infoCampus\voice_of_bamboo_wood>node -v
+v24.13.0
+
+W:\infoCampus\voice_of_bamboo_wood>code -v
+1.147.0
+8a14f0cc1b08d531eb83255ea3764ae22aa932b5
+x64
+
+W:\infoCampus\voice_of_bamboo_wood>psql --version
+psql (PostgreSQL) 18.1
+
+W:\infoCampus\voice_of_bamboo_wood>cat > .gitignore << 'EOF'
+<< was unexpected at this time.
+
+W:\infoCampus\voice_of_bamboo_wood>node_modules
+'node_modules' is not recognized as an internal or external command,
+operable program or batch file.
+
+W:\infoCampus\voice_of_bamboo_wood>.env
+'.env' is not recognized as an internal or external command,
+operable program or batch file.
+
+W:\infoCampus\voice_of_bamboo_wood>dist
+'dist' is not recognized as an internal or external command,
+operable program or batch file.
+
+W:\infoCampus\voice_of_bamboo_wood>uploads
+'uploads' is not recognized as an internal or external command,
+operable program or batch file.
+
+W:\infoCampus\voice_of_bamboo_wood>(echo node_modules/ & echo .env & echo dist/ & echo uploads/) > .gitignore
+
+W:\infoCampus\voice_of_bamboo_wood>code .
+
+W:\infoCampus\voice_of_bamboo_wood>mkdir backend
+
+W:\infoCampus\voice_of_bamboo_wood>cd backend
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm init -y
+Wrote to W:\infoCampus\voice_of_bamboo_wood\backend\package.json:
+
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
+
+
+
+npm notice
+npm notice New minor version of npm available! 11.6.2 -> 11.21.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3
+npm notice To update run: npm install -g npm@11.21.3
+npm notice
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm install express pg cors helmet dotenv jsonwebtoken bcryptjs joi express-rate-limit cookie-parser razorpay multer node-cron morgan
+
+added 139 packages, and audited 140 packages in 57s
+
+40 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm install -D nodemon
+
+added 25 packages, and audited 165 packages in 7s
+
+45 packages are looking for funding
+  run `npm fund` for details
+
+2 moderate severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+W:\infoCampus\voice_of_bamboo_wood\backend>mkdir src migrations
+
+W:\infoCampus\voice_of_bamboo_wood\backend>mkdir src\config src\routes src\controllers src\services src\repositories src\middlewares src\validators src\utils src\jobs
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > server.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > .env
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > .env.example
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\app.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\config\db.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\config\razorpay.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\middlewares\auth.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\middlewares\role.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\middlewares\validate.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\middlewares\errorHandler.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\middlewares\rateLimiter.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\utils\jwt.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\utils\otp.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\utils\response.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\jobs\payoutRelease.job.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>
+
+
+
+
+
+
+

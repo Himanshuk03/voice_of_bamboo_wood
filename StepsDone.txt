@@ -127,11 +127,163 @@ W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\utils\response.js
 
 W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\jobs\payoutRelease.job.js
 
-W:\infoCampus\voice_of_bamboo_wood\backend>
+W:\infoCampus\voice_of_bamboo_wood\backend>npm run dev
+
+> backend@1.0.0 dev
+> nodemon server.js
+
+[nodemon] 3.1.14
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server.js`
+◇ injected env (13) from .env
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+PostgreSQL connected
+Server running on port 5000
+GET /api/healt 404 2.281 ms - 148
+GET /api/health 200 2.842 ms - 61
+GET /favicon.ico 404 0.588 ms - 150
+[nodemon] restarting due to changes...
+[nodemon] restarting due to changes...
+[nodemon] restarting due to changes...
+[nodemon] restarting due to changes...
+Terminate batch job (Y/N)? y
+
+W:\infoCampus\voice_of_bamboo_wood\backend>cd ..
+
+W:\infoCampus\voice_of_bamboo_wood>git add .
+warning: in the working copy of 'backend/package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/package.json', LF will be replaced by CRLF the next time Git touches it
+
+W:\infoCampus\voice_of_bamboo_wood>git commit -m "Backend setup done 1st"
+[master (root-commit) b13ee8f] Backend setup done 1st
+ 18 files changed, 2267 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 StepsDone.txt
+ create mode 100644 backend/.env.example
+ create mode 100644 backend/package-lock.json
+ create mode 100644 backend/package.json
+ create mode 100644 backend/server.js
+ create mode 100644 backend/src/app.js
+ create mode 100644 backend/src/config/db.js
+ create mode 100644 backend/src/config/razorpay.js
+ create mode 100644 backend/src/jobs/payoutRelease.job.js
+ create mode 100644 backend/src/middlewares/auth.js
+ create mode 100644 backend/src/middlewares/errorHandler.js
+ create mode 100644 backend/src/middlewares/rateLimiter.js
+ create mode 100644 backend/src/middlewares/role.js
+ create mode 100644 backend/src/middlewares/validate.js
+ create mode 100644 backend/src/utils/jwt.js
+ create mode 100644 backend/src/utils/otp.js
+ create mode 100644 backend/src/utils/response.js
+
+W:\infoCampus\voice_of_bamboo_wood>git remote -v
+
+W:\infoCampus\voice_of_bamboo_wood>git remote add origin https://github.com/Himanshuk03/voice_of_bamboo_wood.git
+
+W:\infoCampus\voice_of_bamboo_wood>git push -u origin master
+Enumerating objects: 20, done.
+Counting objects: 100% (20/20), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (17/17), done.
+Writing objects: 100% (20/20), 22.03 KiB | 1.38 MiB/s, done.
+Total 20 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/Himanshuk03/voice_of_bamboo_wood.git
+ * [new branch]      master -> master
+branch 'master' set up to track 'origin/master'.
+
+W:\infoCampus\voice_of_bamboo_wood>npm create vite@latest frontend -- --template react
+Need to install the following packages:
+create-vite@9.3.4
+Ok to proceed? (y) y
 
 
+> npx
+> cva frontend --template react
 
 
+create-vite v9.3.4
+
+|
+o  Which linter to use?
+|  ESLint
+|
+o  Install with npm and start now?
+|  No
+|
+o  Scaffolding project in W:\infoCampus\voice_of_bamboo_wood\frontend...
+|
+—  Done. Now run:
+
+  cd frontend
+  npm install
+  npm run dev
 
 
+W:\infoCampus\voice_of_bamboo_wood>cd frontend
 
+W:\infoCampus\voice_of_bamboo_wood\frontend>npm install
+
+added 144 packages, and audited 145 packages in 2m
+
+31 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>npm install react-router-dom @reduxjs/toolkit react-redux axios framer-motion
+
+added 44 packages, and audited 189 packages in 33s
+
+39 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>mkdir src\app src\api src\components src\pages src\routes src\utils
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>mkdir src\features\auth src\features\products src\features\cart src\features\orders src\features\seller src\features\admin src\features\demo src\features\courses
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > .env
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\app\store.js
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\api\axiosInstance.js
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\routes\ProtectedRoute.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\routes\RoleRoute.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\Navbar.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\ProfileHover.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\LoginPopup.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\DemoPopup.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\Modal.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\ProductCard.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\components\Footer.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\About.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\BuyFlutes.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\Courses.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\FluteHistory.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\GetHelp.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\MyCart.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\MyOrders.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>type nul > src\pages\MyProfile.jsx
+
+W:\infoCampus\voice_of_bamboo_wood\frontend>

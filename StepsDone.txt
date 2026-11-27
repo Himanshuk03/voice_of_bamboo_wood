@@ -442,4 +442,294 @@ W:\infoCampus\voice_of_bamboo_wood\backend>type nul > scripts\seedAdmin.js
 W:\infoCampus\voice_of_bamboo_wood\backend>node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 f64b5cbaeb853d3141288c9e3d35181808b5b4f8e61f209ebe0add9a352cb78e8727a86a1492c44a18c618bfb6e3cc50
 
+W:\infoCampus\voice_of_bamboo_wood\backend>npm run dev
+
+> backend@1.0.0 dev
+> nodemon server.js
+
+[nodemon] 3.1.14
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server.js`
+◇ injected env (15) from .env
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+PostgreSQL connected
+Server running on port 5000
+GET /api/auth/send-otp 404 13.609 ms - 45
+GET /api/auth/send-otp 404 2.353 ms - 45
+GET /api/auth/send-otp 404 0.736 ms - 45
+
+>>> OTP for 9123456780: 582174
+
+POST /api/auth/send-otp 200 1579.335 ms - 76
+
+>>> OTP for 7888928005: 426400
+
+POST /api/auth/send-otp 200 156.537 ms - 76
+AppError: OTP expired or not found. Please request a new OTP.
+    at exports.verifyOtp (W:\infoCampus\voice_of_bamboo_wood\backend\src\services\auth.service.js:32:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async exports.verifyOtp (W:\infoCampus\voice_of_bamboo_wood\backend\src\controllers\auth.controller.js:16:29) {
+  status: 400
+}
+POST /api/auth/verify-otp 400 118.605 ms - 81
+
+>>> OTP for 7888928005: 274810
+
+POST /api/auth/send-otp 200 143.707 ms - 76
+AppError: Invalid OTP
+    at exports.verifyOtp (W:\infoCampus\voice_of_bamboo_wood\backend\src\services\auth.service.js:39:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async exports.verifyOtp (W:\infoCampus\voice_of_bamboo_wood\backend\src\controllers\auth.controller.js:16:29) {
+  status: 400
+}
+POST /api/auth/verify-otp 400 42.050 ms - 41
+POST /api/auth/verify-otp 200 499.002 ms - 253
+GET /api/auth/me 200 225.852 ms - 118
+POST /api/auth/logout 200 1.589 ms - 49
+AppError: Please login to continue
+    at module.exports (W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\auth.js:8:23)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at Route.dispatch (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:123:3)
+    at handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:449:11)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:309:15
+    at processParams (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:619:12)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:305:5)
+    at router.handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:187:3) {
+  status: 401
+}
+GET /api/auth/me 401 1.470 ms - 54
+Terminate batch job (Y/N)? y
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm run seed:admin
+
+> backend@1.0.0 seed:admin
+> node scripts/seedAdmin.js
+
+◇ injected env (15) from .env
+◇ injected env (0) from .env
+Admin ready: 7888928005
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm run dev
+
+> backend@1.0.0 dev
+> nodemon server.js
+
+[nodemon] 3.1.14
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server.js`
+◇ injected env (15) from .env
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+PostgreSQL connected
+Server running on port 5000
+AppError: Enter a valid 10-digit mobile number
+    at W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\validate.js:9:17
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:1098:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:883:5 {
+  status: 400
+}
+POST /api/auth/send-otp 400 44.778 ms - 66
+AppError: Enter a valid 10-digit mobile number, OTP must be 6 digits
+    at W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\validate.js:9:17
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:1098:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:883:5 {
+  status: 400
+}
+POST /api/auth/verify-otp 400 3.610 ms - 88
+AppError: Please login to continue
+    at module.exports (W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\auth.js:8:23)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at Route.dispatch (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:123:3)
+    at handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:449:11)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:309:15
+    at processParams (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:619:12)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:305:5)
+    at router.handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:187:3) {
+  status: 401
+}
+GET /api/auth/me 401 2.303 ms - 54
+
+>>> OTP for 9876543210: 657583
+
+POST /api/auth/send-otp 200 377.810 ms - 76
+
+>>> OTP for 7888928005: 432777
+
+POST /api/auth/send-otp 200 129.535 ms - 77
+AppError: OTP must be 6 digits
+    at W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\validate.js:9:17
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:1098:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:883:5 {
+  status: 400
+}
+POST /api/auth/verify-otp 400 2.506 ms - 50
+Terminate batch job (Y/N)? y
+
+W:\infoCampus\voice_of_bamboo_wood\backend>npm run dev
+
+> backend@1.0.0 dev
+> nodemon server.js
+
+[nodemon] 3.1.14
+[nodemon] to restart at any time, enter `rs`
+[nodemon] watching path(s): *.*
+[nodemon] watching extensions: js,mjs,cjs,json
+[nodemon] starting `node server.js`
+◇ injected env (15) from .env
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+PostgreSQL connected
+Server running on port 5000
+
+>>> OTP for 7888928005: 835867
+
+POST /api/auth/send-otp 200 359.524 ms - 77
+POST /api/auth/verify-otp 200 153.045 ms - 249
+AppError: OTP must be 6 digits
+    at W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\validate.js:9:17
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:1098:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\express-rate-limit\dist\index.cjs:883:5 {
+  status: 400
+}
+POST /api/auth/verify-otp 400 7.022 ms - 50
+AppError: Please login to continue
+    at module.exports (W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\auth.js:8:23)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at Route.dispatch (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:123:3)
+    at handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:449:11)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:309:15
+    at processParams (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:619:12)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:305:5)
+    at router.handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:187:3) {
+  status: 401
+}
+GET /api/auth/me 401 2.235 ms - 54
+POST /api/auth/logout 200 0.993 ms - 49
+AppError: Please login to continue
+    at module.exports (W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\auth.js:8:23)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at Route.dispatch (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:123:3)
+    at handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:449:11)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:309:15
+    at processParams (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:619:12)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:305:5)
+    at router.handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:187:3) {
+  status: 401
+}
+GET /api/auth/me 401 1.652 ms - 54
+
+>>> OTP for 9123456780: 803586
+
+POST /api/auth/send-otp 200 130.744 ms - 76
+POST /api/auth/verify-otp 200 7441.004 ms - 258
+GET /api/auth/me 200 16.453 ms - 123
+POST /api/auth/logout 200 1.452 ms - 49
+AppError: Please login to continue
+    at module.exports (W:\infoCampus\voice_of_bamboo_wood\backend\src\middlewares\auth.js:8:23)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:163:13)
+    at Route.dispatch (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\route.js:123:3)
+    at handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:449:11)
+    at Layer.handleRequest (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\lib\layer.js:169:33)
+    at W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:309:15
+    at processParams (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:619:12)
+    at next (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:305:5)
+    at router.handle (W:\infoCampus\voice_of_bamboo_wood\backend\node_modules\router\index.js:187:3) {
+  status: 401
+}
+GET /api/auth/me 401 7.124 ms - 54
+Terminate batch job (Y/N)? y
+
+W:\infoCampus\voice_of_bamboo_wood\backend>cd ..
+
+W:\infoCampus\voice_of_bamboo_wood>git add .
+warning: in the working copy of 'backend/package.json', LF will be replaced by CRLF the next time Git touches it
+
+W:\infoCampus\voice_of_bamboo_wood>git commit -m "Module 2: backend auth (OTP, JWT cookie, roles, admin seed) - 2nd time backend"
+[master e1bd669] Module 2: backend auth (OTP, JWT cookie, roles, admin seed) - 2nd time backend
+ 18 files changed, 443 insertions(+), 9 deletions(-)
+ create mode 100644 backend/scripts/seedAdmin.js
+ create mode 100644 backend/src/controllers/auth.controller.js
+ create mode 100644 backend/src/repositories/auth.repository.js
+ create mode 100644 backend/src/routes/auth.routes.js
+ create mode 100644 backend/src/services/auth.service.js
+ create mode 100644 backend/src/utils/AppError.js
+ create mode 100644 backend/src/validators/auth.validator.js
+
+W:\infoCampus\voice_of_bamboo_wood>git push
+Enumerating objects: 46, done.
+Counting objects: 100% (41/41), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (24/24), done.
+Writing objects: 100% (30/30), 7.81 KiB | 399.00 KiB/s, done.
+Total 30 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/Himanshuk03/voice_of_bamboo_wood.git
+   fb918bb..e1bd669  master -> master
+
+W:\infoCampus\voice_of_bamboo_wood>cd backend
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\validators\demo.validator.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\repositories\demo.repository.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\services\demo.service.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\controllers\demo.controller.js
+
+W:\infoCampus\voice_of_bamboo_wood\backend>type nul > src\routes\demo.routes.js
+
 W:\infoCampus\voice_of_bamboo_wood\backend>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

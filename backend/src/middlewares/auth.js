@@ -9,7 +9,14 @@ module.exports = async (req, res, next) => {
     const decoded = verifyToken(token);
     const user = await authRepo.findUserById(decoded.id);
     if (!user || !user.is_active) throw new AppError('Account not available', 401);
-    req.user = { id: user.id, role: user.role, name: user.name, mobile: user.mobile };
+    req.user = {
+      id: user.id,
+      role: user.role,
+      name: user.name,
+      email: user.email || null,
+      mobile: user.mobile,
+      avatar_url: user.avatar_url
+    };
     next();
   } catch (err) {
     next(err.status ? err : new AppError('Session expired. Please login again.', 401));

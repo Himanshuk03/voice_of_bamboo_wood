@@ -4,7 +4,7 @@ const { cookieOptions } = require('../utils/jwt');
 
 exports.sendOtp = async (req, res, next) => {
   try {
-    const data = await authService.sendOtp(req.body.mobile);
+    const data = await authService.sendOtp(req.body);
     success(res, data, 'OTP sent successfully');
   } catch (err) {
     next(err);

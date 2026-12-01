@@ -52,3 +52,13 @@ exports.remove = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.listPublic = async (req, res, next) => {
+  try {
+    const products = await productService.listPublic();
+    res.set('Cache-Control', 'no-store');
+    success(res, { products });
+  } catch (err) {
+    next(err);
+  }
+};

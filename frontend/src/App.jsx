@@ -94,9 +94,12 @@ import LoginPopup from './components/LoginPopup';
 import DemoPopup from './components/DemoPopup';
 import RoleRoute from './routes/RoleRoute';
 import RegisterSeller from './pages/RegisterSeller';
+import BuyFlutes from './pages/BuyFlutes';
+import MyCart from './pages/MyCart';
 import SellerProducts from './pages/seller/SellerProducts';
 import AdminSellers from './pages/admin/AdminSellers';
 import { fetchMe } from './features/auth/authThunks';
+import { fetchCart } from './features/cart/cartThunks';
 import { openDemo } from './app/uiSlice';
 
 const Placeholder = ({ title }) => (
@@ -109,12 +112,10 @@ const Placeholder = ({ title }) => (
 // [path, title, roles allowed (null = everyone)]
 const placeholders = [
   ['/', 'About Us (Home)', null],
-  ['/buy', 'Buy Flutes', null],
   ['/courses', 'Courses', null],
   ['/history', 'History Of Flute', null],
   ['/help', 'Get Help', null],
   ['/my-profile', 'My Profile', ['CANDIDATE']],
-  ['/my-cart', 'My Cart', ['CANDIDATE']],
   ['/my-orders', 'My Orders', ['CANDIDATE']],
   ['/seller/orders', 'Order Requests', ['SELLER']],
   ['/seller/earnings', 'My Earnings', ['SELLER']],
@@ -129,12 +130,17 @@ export default function App() {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const { user, initialized } = useSelector((s) => s.auth);
+  const userId = user?.id;
+  const role = user?.role;
 
   useEffect(() => {
     dispatch(fetchMe());
   }, [dispatch]);
 
-  // Auto-open the Get Demo popup for guests once per browser session
+  useEffect(() => {
+    if (role === 'CANDIDATE') dispatch(fetchCart());
+  }, [userId, role, dispatch]);
+
   useEffect(() => {
     if (!initialized || user || pathname !== '/') return;
     let shown = false;
@@ -144,7 +150,6 @@ export default function App() {
       shown = false;
     }
     if (shown) return;
-
     const timer = setTimeout(() => {
       dispatch(openDemo());
       try {
@@ -176,6 +181,15 @@ export default function App() {
               }
             />
           ))}
+          <Route path="/buy" element={<BuyFlutes />} />
+          <Route
+            path="/my-cart"
+            element={
+              <RoleRoute roles={['CANDIDATE']}>
+                <MyCart />
+              </RoleRoute>
+            }
+          />
           <Route path="/register-seller" element={<RegisterSeller />} />
           <Route
             path="/seller/products"

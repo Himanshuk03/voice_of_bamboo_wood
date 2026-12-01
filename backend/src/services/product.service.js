@@ -24,3 +24,5 @@ exports.remove = async (id, sellerId) => {
   const row = await repo.softDelete(id, sellerId);
   if (!row) throw new AppError('Product not found', 404);
 };
+
+exports.listPublic = () => repo.listPublic();

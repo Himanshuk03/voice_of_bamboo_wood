@@ -7,7 +7,10 @@ const PUBLIC_LINKS = [
 ];
 
 export const MENU_LINKS = {
-  GUEST: [...PUBLIC_LINKS, { label: 'Get Demo', action: 'demo' }],
+  GUEST: [...PUBLIC_LINKS, 
+    { label: 'Get Demo', action: 'demo' },
+    { label: 'Become a Seller', action: 'seller' },
+  ],
   CANDIDATE: PUBLIC_LINKS,
   SELLER: [
     { label: 'About Us', to: '/' },

@@ -10,14 +10,45 @@
 //   return rows[0];
 // };
 
-// exports.createCandidate = async ({ name, mobile, address, class_type }) => {
+// exports.createUser = async ({ name, mobile, email, address, class_type, role = 'CANDIDATE' }) => {
+//   const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
 //   const { rows } = await pool.query(
-//     `INSERT INTO users (name, mobile, address, class_type, role)
-//      VALUES ($1, $2, $3, $4, 'CANDIDATE') RETURNING *`,
-//     [name, mobile, address || null, class_type || null]
+//     `INSERT INTO users (name, mobile, email, address, class_type, role)
+//      VALUES ($1, $2, $3, $4, $5, $6)
+//      RETURNING *`,
+//     [name, mobile, cleanEmail, address || null, class_type || null, role]
 //   );
 //   return rows[0];
 // };
+
+// // Kept for backward compatibility with any existing code calling createCandidate
+// exports.createCandidate = async ({ name, mobile, email, address, class_type }) => {
+//   return exports.createUser({
+//     name,
+//     mobile,
+//     email,
+//     address,
+//     class_type,
+//     role: 'CANDIDATE',
+//   });
+// };
+
+// // Sets email only if the user currently has no email (safe for Admin/Seller/Candidate login)
+// exports.updateEmailIfEmpty = async (userId, email) => {
+//   const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
+//   if (!cleanEmail) return exports.findUserById(userId);
+
+//   const { rows } = await pool.query(
+//     `UPDATE users
+//      SET email = COALESCE(email, $1)
+//      WHERE id = $2
+//      RETURNING *`,
+//     [cleanEmail, userId]
+//   );
+//   return rows[0];
+// };
+
+// exports.updateUserEmail = exports.updateEmailIfEmpty;
 
 // exports.saveOtp = async (mobile, otpHash, expiresAt) => {
 //   await pool.query('UPDATE otps SET used = TRUE WHERE mobile = $1 AND used = FALSE', [mobile]);
@@ -50,6 +81,7 @@
 
 
 
+
 const pool = require('../config/db');
 
 exports.findUserByMobile = async (mobile) => {
@@ -62,45 +94,38 @@ exports.findUserById = async (id) => {
   return rows[0];
 };
 
-exports.createUser = async ({ name, mobile, email, address, class_type, role = 'CANDIDATE' }) => {
-  const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
+exports.createCandidate = async ({ name, mobile, address, class_type }) => {
   const { rows } = await pool.query(
-    `INSERT INTO users (name, mobile, email, address, class_type, role)
-     VALUES ($1, $2, $3, $4, $5, $6)
-     RETURNING *`,
-    [name, mobile, cleanEmail, address || null, class_type || null, role]
+    `INSERT INTO users (name, mobile, address, class_type, role)
+     VALUES ($1, $2, $3, $4, 'CANDIDATE') RETURNING *`,
+    [name, mobile, address || null, class_type || null]
   );
   return rows[0];
 };
 
-// Kept for backward compatibility with any existing code calling createCandidate
-exports.createCandidate = async ({ name, mobile, email, address, class_type }) => {
-  return exports.createUser({
-    name,
-    mobile,
-    email,
-    address,
-    class_type,
-    role: 'CANDIDATE',
-  });
+// Creates the user (role SELLER) and pending seller profile atomically
+exports.createSeller = async ({ name, mobile, email, address, shop_name }) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows } = await client.query(
+      `INSERT INTO users (name, mobile, email, address, role)
+       VALUES ($1, $2, $3, $4, 'SELLER') RETURNING *`,
+      [name, mobile, email || null, address || null]
+    );
+    await client.query(
+      `INSERT INTO seller_profiles (user_id, shop_name) VALUES ($1, $2)`,
+      [rows[0].id, shop_name]
+    );
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 };
-
-// Sets email only if the user currently has no email (safe for Admin/Seller/Candidate login)
-exports.updateEmailIfEmpty = async (userId, email) => {
-  const cleanEmail = email && email.trim() ? email.trim().toLowerCase() : null;
-  if (!cleanEmail) return exports.findUserById(userId);
-
-  const { rows } = await pool.query(
-    `UPDATE users
-     SET email = COALESCE(email, $1)
-     WHERE id = $2
-     RETURNING *`,
-    [cleanEmail, userId]
-  );
-  return rows[0];
-};
-
-exports.updateUserEmail = exports.updateEmailIfEmpty;
 
 exports.saveOtp = async (mobile, otpHash, expiresAt) => {
   await pool.query('UPDATE otps SET used = TRUE WHERE mobile = $1 AND used = FALSE', [mobile]);

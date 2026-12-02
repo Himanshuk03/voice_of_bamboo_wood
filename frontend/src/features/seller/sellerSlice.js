@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import {
   fetchApplication, applySeller, fetchMyProducts,
-  createProduct, updateProduct, updateStock, deleteProduct,
+  createProduct, updateProduct, updateStock, deleteProduct,saveSellerProfile,
 } from './sellerThunks';
 import { logout, verifyOtp } from '../auth/authThunks';
 
@@ -33,6 +33,10 @@ const sellerSlice = createSlice({
       .addCase(applySeller.fulfilled, (state, action) => {
         state.application = action.payload;
       })
+      .addCase(saveSellerProfile.fulfilled, (state, action) => {
+  state.application = action.payload;
+  state.applicationLoaded = true;
+})
       .addCase(fetchMyProducts.pending, (state) => {
         state.loading = true;
         state.error = null;

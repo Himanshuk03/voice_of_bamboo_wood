@@ -1,7 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   applySellerApi, getApplicationApi, listMyProductsApi,
-  createProductApi, updateProductApi, updateStockApi, deleteProductApi,
+  createProductApi, updateProductApi, updateStockApi, deleteProductApi,saveProfileApi,
 } from './sellerService';
 import { getError } from '../../utils/getError';
 
@@ -49,4 +49,9 @@ export const deleteProduct = createAsyncThunk(
     await deleteProductApi(id);
     return id;
   })
+);
+
+export const saveSellerProfile = createAsyncThunk(
+  'seller/saveProfile',
+  run(async (payload) => (await saveProfileApi(payload)).data.data.application)
 );

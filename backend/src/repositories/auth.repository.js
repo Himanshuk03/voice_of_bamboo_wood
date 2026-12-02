@@ -94,11 +94,16 @@ exports.findUserById = async (id) => {
   return rows[0];
 };
 
-exports.createCandidate = async ({ name, mobile, address, class_type }) => {
+exports.findUserByEmail = async (email) => {
+  const { rows } = await pool.query('SELECT id FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+  return rows[0];
+};
+
+exports.createCandidate = async ({ name, mobile, email, address, class_type }) => {
   const { rows } = await pool.query(
-    `INSERT INTO users (name, mobile, address, class_type, role)
-     VALUES ($1, $2, $3, $4, 'CANDIDATE') RETURNING *`,
-    [name, mobile, address || null, class_type || null]
+    `INSERT INTO users (name, mobile, email, address, class_type, role)
+     VALUES ($1, $2, $3, $4, $5, 'CANDIDATE') RETURNING *`,
+    [name, mobile, email || null, address || null, class_type || null]
   );
   return rows[0];
 };

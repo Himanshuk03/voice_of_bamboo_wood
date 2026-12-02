@@ -1,17 +1,34 @@
 // const AppError = require('../utils/AppError');
 // const { generateOtp, hashOtp, isMatch } = require('../utils/otp');
 // const { signToken } = require('../utils/jwt');
-// const { sendOtpEmail } = require('../utils/mailer');
 // const repo = require('../repositories/auth.repository');
 
 // const OTP_VALID_MINUTES = 5;
 // const RESEND_WAIT_SECONDS = 30;
 // const MAX_ATTEMPTS = 5;
 
-// exports.sendOtp = async ({ mobile, email } = {}) => {
+// // One mobile number = one role; Admin may use either tab
+// const checkRole = (user, accountType) => {
+//   if (!user || user.role === 'ADMIN') return;
+//   if (user.role !== accountType) {
+//     const label = user.role === 'SELLER' ? 'Seller' : 'Candidate';
+//     throw new AppError(
+//       `This mobile number is registered as a ${label}. Please use the ${label} tab to login.`,
+//       400
+//     );
+//   }
+// };
+
+// exports.sendOtp = async (mobile, accountType) => {
+//   const user = await repo.findUserByMobile(mobile);
+//   checkRole(user, accountType);
+
 //   const last = await repo.getLastOtpTime(mobile);
 //   if (last && Date.now() - new Date(last).getTime() < RESEND_WAIT_SECONDS * 1000) {
-//     throw new AppError(`Please wait ${RESEND_WAIT_SECONDS} seconds before requesting a new OTP`, 429);
+//     throw new AppError(
+//       `Please wait ${RESEND_WAIT_SECONDS} seconds before requesting a new OTP`,
+//       429
+//     );
 //   }
 
 //   const otp = generateOtp();
@@ -23,16 +40,19 @@
 //     console.log(`\n>>> OTP for ${mobile}: ${otp}\n`);
 //   }
 
-//   const cleanEmail = email?.trim() ? email.trim().toLowerCase() : null;
-//   if (cleanEmail) {
-//     await sendOtpEmail({ to: cleanEmail, otp });
-//   }
-
-//   const user = await repo.findUserByMobile(mobile);
 //   return { isNewUser: !user };
 // };
 
-// exports.verifyOtp = async ({ mobile, otp, name, email, address, class_type } = {}) => {
+// exports.verifyOtp = async ({
+//   mobile,
+//   otp,
+//   account_type,
+//   name,
+//   address,
+//   class_type,
+//   shop_name,
+//   email,
+// }) => {
 //   const record = await repo.getLatestOtp(mobile);
 //   if (!record || new Date(record.expires_at) < new Date()) {
 //     throw new AppError('OTP expired or not found. Please request a new OTP.', 400);
@@ -45,39 +65,22 @@
 //     throw new AppError('Invalid OTP', 400);
 //   }
 
-//   const cleanEmail = email?.trim() ? email.trim().toLowerCase() : null;
 //   let user = await repo.findUserByMobile(mobile);
+//   checkRole(user, account_type);
 
 //   if (!user) {
-//     if (!name || name.trim().length < 2) {
-//       throw new AppError('Name is required for new registration', 400);
-//     }
-//     try {
-//       user = await repo.createCandidate({
-//         name: name.trim(),
-//         mobile,
-//         email: cleanEmail,
-//         address,
-//         class_type,
-//       });
-//     } catch (err) {
-//       if (err.code === '23505' && err.constraint?.includes('email')) {
-//         throw new AppError('This email is already registered with another account', 409);
-//       }
-//       throw err;
-//     }
-//   } else if (cleanEmail && !user.email) {
-//     try {
-//       user = await repo.updateEmailIfEmpty(user.id, cleanEmail);
-//     } catch (err) {
-//       if (err.code === '23505' && err.constraint?.includes('email')) {
-//         throw new AppError('This email is already registered with another account', 409);
-//       }
-//       throw err;
+//     if (!name) throw new AppError('Name is required for new registration', 400);
+//     if (account_type === 'SELLER') {
+//       if (!shop_name) throw new AppError('Shop / Brand name is required for sellers', 400);
+//       user = await repo.createSeller({ name, mobile, email, address, shop_name });
+//     } else {
+//       user = await repo.createCandidate({ name, mobile, address, class_type });
 //     }
 //   }
 
-//   if (!user.is_active) throw new AppError('Your account is blocked. Contact support.', 403);
+//   if (!user.is_active) {
+//     throw new AppError('Your account is blocked. Contact support.', 403);
+//   }
 
 //   await repo.markOtpUsed(record.id);
 //   const token = signToken({ id: user.id, role: user.role });
@@ -96,7 +99,11 @@ const OTP_VALID_MINUTES = 5;
 const RESEND_WAIT_SECONDS = 30;
 const MAX_ATTEMPTS = 5;
 
-// One mobile number = one role; Admin may use either tab
+const MOBILE_TAKEN = 'This number is already taken by another user. Please try with a different number.';
+const EMAIL_TAKEN = 'This email is already taken by another user. Please try with a different email-id.';
+const NO_ACCOUNT = 'No account found with this mobile number. Please register first.';
+
+// One mobile number = one role. Admin may use either tab.
 const checkRole = (user, accountType) => {
   if (!user || user.role === 'ADMIN') return;
   if (user.role !== accountType) {
@@ -108,16 +115,28 @@ const checkRole = (user, accountType) => {
   }
 };
 
-exports.sendOtp = async (mobile, accountType) => {
+// Safety net if two people register at the same moment (database unique rule)
+const mapDbError = (err) => {
+  if (err.code === '23505') {
+    return new AppError(String(err.constraint).includes('email') ? EMAIL_TAKEN : MOBILE_TAKEN, 409);
+  }
+  return err;
+};
+
+exports.sendOtp = async (mobile, accountType, purpose, email) => {
   const user = await repo.findUserByMobile(mobile);
-  checkRole(user, accountType);
+
+  if (purpose === 'REGISTER') {
+    if (user) throw new AppError(MOBILE_TAKEN, 409);
+    if (email && (await repo.findUserByEmail(email))) throw new AppError(EMAIL_TAKEN, 409);
+  } else {
+    if (!user) throw new AppError(NO_ACCOUNT, 404);
+    checkRole(user, accountType);
+  }
 
   const last = await repo.getLastOtpTime(mobile);
   if (last && Date.now() - new Date(last).getTime() < RESEND_WAIT_SECONDS * 1000) {
-    throw new AppError(
-      `Please wait ${RESEND_WAIT_SECONDS} seconds before requesting a new OTP`,
-      429
-    );
+    throw new AppError(`Please wait ${RESEND_WAIT_SECONDS} seconds before requesting a new OTP`, 429);
   }
 
   const otp = generateOtp();
@@ -129,18 +148,11 @@ exports.sendOtp = async (mobile, accountType) => {
     console.log(`\n>>> OTP for ${mobile}: ${otp}\n`);
   }
 
-  return { isNewUser: !user };
+  return { isNewUser: purpose === 'REGISTER' };
 };
 
 exports.verifyOtp = async ({
-  mobile,
-  otp,
-  account_type,
-  name,
-  address,
-  class_type,
-  shop_name,
-  email,
+  mobile, otp, account_type, purpose, name, address, class_type, shop_name, email,
 }) => {
   const record = await repo.getLatestOtp(mobile);
   if (!record || new Date(record.expires_at) < new Date()) {
@@ -155,23 +167,31 @@ exports.verifyOtp = async ({
   }
 
   let user = await repo.findUserByMobile(mobile);
-  checkRole(user, account_type);
 
-  if (!user) {
-    if (!name) throw new AppError('Name is required for new registration', 400);
-    if (account_type === 'SELLER') {
-      if (!shop_name) throw new AppError('Shop / Brand name is required for sellers', 400);
-      user = await repo.createSeller({ name, mobile, email, address, shop_name });
-    } else {
-      user = await repo.createCandidate({ name, mobile, address, class_type });
+  if (purpose === 'REGISTER') {
+    if (user) throw new AppError(MOBILE_TAKEN, 409);
+    if (email && (await repo.findUserByEmail(email))) throw new AppError(EMAIL_TAKEN, 409);
+    if (!name) throw new AppError('Name is required for registration', 400);
+
+    try {
+      if (account_type === 'SELLER') {
+        if (!shop_name) throw new AppError('Shop / Brand name is required for sellers', 400);
+        user = await repo.createSeller({ name, mobile, email, address: null, shop_name });
+      } else {
+        user = await repo.createCandidate({ name, mobile, email, address, class_type });
+      }
+    } catch (err) {
+      throw mapDbError(err);
     }
+  } else {
+    if (!user) throw new AppError(NO_ACCOUNT, 404);
+    checkRole(user, account_type);
   }
 
-  if (!user.is_active) {
-    throw new AppError('Your account is blocked. Contact support.', 403);
-  }
+  if (!user.is_active) throw new AppError('Your account is blocked. Contact support.', 403);
 
   await repo.markOtpUsed(record.id);
+
   const token = signToken({ id: user.id, role: user.role });
   return { user, token };
 };

@@ -7,3 +7,4 @@ export const createProductApi = (formData) => api.post('/seller/products', formD
 export const updateProductApi = (id, formData) => api.put(`/seller/products/${id}`, formData);
 export const updateStockApi = (id, stock) => api.patch(`/seller/products/${id}/stock`, { stock });
 export const deleteProductApi = (id) => api.delete(`/seller/products/${id}`);
+export const saveProfileApi = (payload) => api.put('/seller/profile', payload);

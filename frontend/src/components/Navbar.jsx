@@ -121,7 +121,7 @@ export default function Navbar() {
             </div>
           )}
         </div>
-        <Link to="/" className="brand">
+        <Link to={role === "ADMIN" ? "/admin/demos" : "/"} className="brand">
           Voice of Bamboo Wood
         </Link>
         {user && <span className="role-badge">{user.role.toLowerCase()}</span>}

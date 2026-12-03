@@ -36,7 +36,7 @@ const mobile = Joi.string()
   .required()
   .messages({ 'string.pattern.base': 'Enter a valid 10-digit mobile number' });
 
-const accountType = Joi.string().valid('CANDIDATE', 'SELLER').default('CANDIDATE');
+const accountType = Joi.string().valid("CANDIDATE", "SELLER","ADMIN").default('CANDIDATE');
 const purpose = Joi.string().valid('LOGIN', 'REGISTER').default('LOGIN');
 const email = Joi.string().trim().lowercase().email().max(150).allow('', null);
 

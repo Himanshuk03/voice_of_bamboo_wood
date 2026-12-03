@@ -17,12 +17,13 @@ export const MENU_LINKS = {
     { label: 'My Product List', to: '/seller/products' },
     { label: 'Get Help', to: '/help' },
   ],
-  ADMIN: [
-    { label: 'About Us', to: '/' },
-    { label: 'Registered Sellers', to: '/admin/sellers' },
-    { label: 'Registered Candidates', to: '/admin/candidates' },
-    { label: 'Candidate Demo Request', to: '/admin/demos' },
-    { label: 'Candidate Orders', to: '/admin/orders' },
+    ADMIN: [
+    { label: 'Sellers', to: '/admin/sellers' },
+    { label: 'Candidates', to: '/admin/candidates' },
+    { label: 'Demo-Requests', to: '/admin/demos' },
+    { label: 'Approval-Requests', to: '/admin/approvals' },
+    { label: 'Flute-Products', to: '/admin/products' },
+    { label: 'Flute-Orders', to: '/admin/orders' },
   ],
 };
 

@@ -8,7 +8,9 @@ module.exports = async (req, res, next) => {
     if (!token) throw new AppError('Please login to continue', 401);
     const decoded = verifyToken(token);
     const user = await authRepo.findUserById(decoded.id);
-    if (!user || !user.is_active) throw new AppError('Account not available', 401);
+    if (!user || (!user.is_active && user.role !== 'SELLER')) {
+  throw new AppError('Account not available', 401);
+}
     req.user = {
       id: user.id,
       role: user.role,

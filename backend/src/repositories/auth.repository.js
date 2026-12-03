@@ -113,9 +113,9 @@ exports.createSeller = async ({ name, mobile, email, address, shop_name }) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    const { rows } = await client.query(
-      `INSERT INTO users (name, mobile, email, address, role)
-       VALUES ($1, $2, $3, $4, 'SELLER') RETURNING *`,
+        const { rows } = await client.query(
+      `INSERT INTO users (name, mobile, email, address, role, is_active)
+       VALUES ($1, $2, $3, $4, 'SELLER', FALSE) RETURNING *`,
       [name, mobile, email || null, address || null]
     );
     await client.query(

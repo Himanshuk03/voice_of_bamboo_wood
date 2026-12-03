@@ -1,10 +1,10 @@
 const pool = require('../config/db');
 
-exports.create = async ({ seller_id, name, type, description, price, stock, image_url }) => {
+exports.create = async ({ seller_id, name, type, description, price, mrp, stock, image_url }) => {
   const { rows } = await pool.query(
-    `INSERT INTO products (seller_id, name, type, description, price, stock, image_url)
-     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-    [seller_id, name, type, description || null, price, stock, image_url]
+    `INSERT INTO products (seller_id, name, type, description, price, mrp, stock, image_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+    [seller_id, name, type, description || null, price, mrp || null, stock, image_url]
   );
   return rows[0];
 };
@@ -19,14 +19,14 @@ exports.listBySeller = async (sellerId) => {
 };
 
 // The seller_id condition ensures a seller can only modify their own products
-exports.update = async (id, sellerId, { name, type, description, price, stock, image_url }) => {
+exports.update = async (id, sellerId, { name, type, description, price, mrp, stock, image_url }) => {
   const { rows } = await pool.query(
     `UPDATE products
-        SET name = $1, type = $2, description = $3, price = $4, stock = $5,
-            image_url = COALESCE($6, image_url), updated_at = NOW()
-      WHERE id = $7 AND seller_id = $8 AND is_active = TRUE
+        SET name = $1, type = $2, description = $3, price = $4, mrp = $5, stock = $6,
+            image_url = COALESCE($7, image_url), updated_at = NOW()
+      WHERE id = $8 AND seller_id = $9 AND is_active = TRUE
       RETURNING *`,
-    [name, type, description || null, price, stock, image_url, id, sellerId]
+    [name, type, description || null, price, mrp || null, stock, image_url, id, sellerId]
   );
   return rows[0];
 };
@@ -53,8 +53,8 @@ exports.softDelete = async (id, sellerId) => {
 // Public list for Buy Flutes: only active products of approved, active sellers
 exports.listPublic = async () => {
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.type, p.description, p.price, p.stock,
-            p.image_url, p.updated_at, sp.shop_name
+    `SELECT p.id, p.name, p.type, p.description, p.price, p.mrp, 
+       p.stock, p.image_url, p.updated_at, sp.shop_name
        FROM products p
        JOIN seller_profiles sp ON sp.user_id = p.seller_id
        JOIN users u ON u.id = p.seller_id

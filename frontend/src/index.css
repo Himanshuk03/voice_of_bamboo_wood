@@ -996,3 +996,35 @@ a {
   .form-grid { grid-template-columns: 1fr; }
   .span2 { grid-column: span 1; }
 }
+
+/* ---------- Module 6a: admin console, price tag ---------- */
+.list-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.list-toolbar input { flex: 1; min-width: 200px; max-width: 340px; padding: 9px 12px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+.sort-select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font: inherit; background: #fff; }
+.th-sort { background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; padding: 0; color: inherit; }
+.sort-arrow { color: var(--green); }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 16px 0; flex-wrap: wrap; }
+
+.admin-product-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.admin-product-grid .product-card img, .admin-product-grid .no-image { height: 150px; }
+@media (max-width: 1300px) { .admin-product-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1000px) { .admin-product-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .admin-product-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 450px) { .admin-product-grid { grid-template-columns: 1fr; } }
+
+.approval-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+.approval-col { background: #fff; border-radius: 12px; padding: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); display: flex; flex-direction: column; gap: 10px; }
+.approval-col h3 { margin: 0 0 4px; font-size: 1rem; color: var(--green-dark); display: flex; align-items: center; gap: 8px; }
+.approval-card { border: 1px solid #e6e0d2; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.approval-card small { color: #777; }
+@media (max-width: 900px) { .approval-grid { grid-template-columns: 1fr; } }
+
+.price-tag { display: flex; flex-direction: column; gap: 2px; }
+.price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.price-lbl { font-size: 0.72rem; color: #777; text-transform: uppercase; min-width: 46px; }
+.price-mrp { color: #888; text-decoration: line-through; }
+.price-off { color: #1e6b34; font-weight: 700; font-size: 0.85rem; }
+.price-buy { color: var(--green-dark); font-size: 1.15rem; }
+
+.admin-link-row { margin: 16px 0 0; text-align: center; }
+.admin-link { font-size: 0.75rem; color: #888; }

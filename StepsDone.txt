@@ -709,27 +709,17 @@ W:\infoCampus\voice_of_bamboo_wood\backend>
 
 
 
+---------------------- Analysis ------------------
+1) After demo request button click,'Namashkaar Thank-You for contacting "VOICE OF BAMBOO Wood (Flute Classes- Hindustaani Sangeet)".We will reply you soon'- this message should go to her/hismobile number and if email(optional) is also typed then also in email message should send.
 
+2) Suppose if demo requests has been sent from particular mobile and email(optional)
+if typed, then if this same person as candidate want to register/login then since it is not registered in pgadmin database table users- role as CANDIDATE with this same mobile and email(optional) if typed but it is in table demo_requests, so here it should not say mobile already exists like information, it should register/login likewise and should get merge with same information as mobile and email are same likewise.
 
+3) In case if demo requests has been sent from particular mobile and email(optional)
+if typed, here is not registered also as candidate then if this same person as seller- SELLER role wants to register/login then since this number already taken by demo requests candidate, it should not allow to create seller details account, simply should show information usefull likewise.
 
+4) That Register or login as Seller should display like Admin Login with underline pointing, like Seller New?Register or Login at same place right side of Admin Login ext with some gap, instead of beside of Candidate Register or Login clicks likewise.
 
+5) While Admin Login, there should be email(optional) also, if typed then should check both mobile and email , if not typed email then check only mobile likewise.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+6) 

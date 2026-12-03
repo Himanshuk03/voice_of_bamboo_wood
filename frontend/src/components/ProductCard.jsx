@@ -1,4 +1,5 @@
 import { imageUrl } from '../utils/imageUrl';
+import PriceTag from './PriceTag';
 
 export default function ProductCard({ product, inCart, adding, onAdd }) {
   const out = product.stock < 1;
@@ -16,7 +17,7 @@ export default function ProductCard({ product, inCart, adding, onAdd }) {
           {product.type} flute · by {product.shop_name || 'Seller'}
         </small>
         {product.description && <p className="desc">{product.description}</p>}
-        <p className="price">₹{Number(product.price).toLocaleString('en-IN')}</p>
+                <PriceTag price={product.price} mrp={product.mrp} />
         {out ? (
           <span className="badge badge-red">Out of Stock</span>
         ) : product.stock <= 5 ? (

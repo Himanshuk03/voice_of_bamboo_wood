@@ -18,6 +18,15 @@ exports.listSellers = async (pg) => {
             sp.shop_name, sp.approval_status, sp.created_at, sp.profile_completed,
             sp.pan_last4, sp.aadhaar_last4, sp.cur_city, sp.cur_state,
             (SELECT COUNT(*)::int FROM products p WHERE p.seller_id = u.id AND p.is_active) AS product_count,
+            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id) AS bank_count,
+            COALESCE((
+              SELECT json_agg(json_build_object(
+                       'id', b.id, 'bank_name', b.bank_name, 'branch_name', b.branch_name,
+                       'ifsc', b.ifsc, 'holder_name', b.holder_name,
+                       'account_last4', b.account_last4, 'is_primary', b.is_primary
+                     ) ORDER BY b.is_primary DESC, b.id)
+                FROM seller_bank_accounts b WHERE b.seller_id = u.id
+            ), '[]'::json) AS bank_accounts,
             COUNT(*) OVER()::int AS total_count
        FROM seller_profiles sp
        JOIN users u ON u.id = sp.user_id
@@ -29,11 +38,12 @@ exports.listSellers = async (pg) => {
   return result(rows);
 };
 
-// All sellers for the Approval-Requests board (kept small: newest 300)
+
 exports.listApprovals = async () => {
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.mobile, sp.shop_name, sp.approval_status, sp.created_at,
-            sp.profile_completed, sp.cur_city, sp.cur_state
+            sp.profile_completed, sp.cur_city, sp.cur_state,
+            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id) AS bank_count
        FROM seller_profiles sp
        JOIN users u ON u.id = sp.user_id
       ORDER BY sp.created_at DESC
@@ -107,14 +117,17 @@ exports.listOrders = async (pg) => {
   return result(rows);
 };
 
-// Approve / Hold. users.is_active is kept in step with the approval, in the same transaction.
+// Approve needs: KYC complete AND at least one primary bank account.
 exports.setSellerStatus = async (userId, status) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const { rows } = await client.query(
       `UPDATE seller_profiles SET approval_status = $2
-        WHERE user_id = $1 AND (profile_completed = TRUE OR $2 <> 'APPROVED')
+        WHERE user_id = $1
+          AND ($2 <> 'APPROVED'
+               OR (profile_completed = TRUE
+                   AND EXISTS (SELECT 1 FROM seller_bank_accounts b WHERE b.seller_id = $1 AND b.is_primary)))
         RETURNING *`,
       [userId, status]
     );

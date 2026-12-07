@@ -18,4 +18,6 @@ router.patch('/sellers/:id/status', validate.validateId, validate(sellerStatusSc
 router.patch('/demos/:id/status', validate.validateId, validate(demoStatusSchema), ctrl.setDemoStatus);
 router.delete('/sellers/:id', validate.validateId, ctrl.deleteSeller);
 
+router.post('/sellers/:id/banks/:bankId/reveal', validate.validateId, ctrl.revealBank);
+
 module.exports = router;

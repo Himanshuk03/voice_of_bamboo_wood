@@ -42,3 +42,13 @@ exports.deleteSeller = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.revealBank = async (req, res, next) => {
+  try {
+    const data = await adminService.revealBank(req.user.id, req.params.id, req.params.bankId);
+    res.set('Cache-Control', 'no-store'); // never cache a full account number
+    success(res, data);
+  } catch (err) {
+    next(err);
+  }
+};

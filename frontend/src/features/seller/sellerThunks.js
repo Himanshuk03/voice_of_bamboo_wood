@@ -5,6 +5,10 @@ import {
 } from './sellerService';
 import { getError } from '../../utils/getError';
 
+import {
+  listBanksApi, addBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi,
+} from './sellerService';
+
 const run = (fn) => async (arg, { rejectWithValue }) => {
   try {
     return await fn(arg);
@@ -54,4 +58,25 @@ export const deleteProduct = createAsyncThunk(
 export const saveSellerProfile = createAsyncThunk(
   'seller/saveProfile',
   run(async (payload) => (await saveProfileApi(payload)).data.data.application)
+);
+
+export const fetchBanks = createAsyncThunk(
+  'seller/fetchBanks',
+  run(async () => (await listBanksApi()).data.data.banks)
+);
+export const addBank = createAsyncThunk(
+  'seller/addBank',
+  run(async (payload) => (await addBankApi(payload)).data.data.banks)
+);
+export const setPrimaryBank = createAsyncThunk(
+  'seller/setPrimaryBank',
+  run(async (id) => (await setPrimaryBankApi(id)).data.data.banks)
+);
+export const deleteBank = createAsyncThunk(
+  'seller/deleteBank',
+  run(async (id) => (await deleteBankApi(id)).data.data.banks)
+);
+export const lookupIfsc = createAsyncThunk(
+  'seller/lookupIfsc',
+  run(async (code) => (await lookupIfscApi(code)).data.data.bank)
 );

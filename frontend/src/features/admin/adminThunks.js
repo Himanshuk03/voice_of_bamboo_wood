@@ -1,7 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   listSellersApi, listApprovalsApi, listCandidatesApi, listDemosApi,
-  listProductsApi, listOrdersApi, setSellerStatusApi, setDemoStatusApi, deleteSellerApi,
+  listProductsApi, listOrdersApi, setSellerStatusApi, setDemoStatusApi, deleteSellerApi, revealBankApi
 } from './adminService';
 import { getError } from '../../utils/getError';
 
@@ -55,3 +55,15 @@ export const deleteSeller = createAsyncThunk('admin/deleteSeller', async (id, { 
     return rejectWithValue(getError(err));
   }
 });
+
+// The full number is returned to the component only. It is never stored in Redux.
+export const revealBank = createAsyncThunk(
+  'admin/revealBank',
+  async ({ sellerId, bankId }, { rejectWithValue }) => {
+    try {
+      return (await revealBankApi(sellerId, bankId)).data.data;
+    } catch (err) {
+      return rejectWithValue(getError(err));
+    }
+  }
+);

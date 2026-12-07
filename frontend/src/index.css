@@ -1034,3 +1034,17 @@ a {
 .popup-links .link-btn { font-size: 0.85rem; text-decoration: underline; }
 .check-group { display: flex; flex-direction: column; gap: 4px; }
 .check-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem; }
+
+/* ---------- Module 6c: bank details ---------- */
+.bank-section { margin-top: 8px; }
+.bank-form { margin-top: 16px; padding: 14px; border: 1px solid #e6e0d2; border-radius: 10px; background: #fcfaf5; }
+.bank-form h4 { margin: 0 0 10px; }
+.primary-check { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.85rem; }
+.ok-text { color: #1e6b34; font-weight: 600; }
+.msg-error-text { color: var(--danger); font-size: 0.8rem; }
+
+.bank-mini { min-width: 560px; }
+.bank-mini table { width: 100%; border-collapse: collapse; font-size: 0.8rem; border: 1px solid #ddd; }
+.bank-mini th { background: #eef5ee; padding: 5px 8px; text-align: left; border: 1px solid #ddd; }
+.bank-mini td { padding: 5px 8px; border: 1px solid #ddd; white-space: nowrap; }
+.bank-mini .center { text-align: center; }

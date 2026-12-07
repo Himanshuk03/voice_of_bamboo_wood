@@ -4,6 +4,7 @@ import AdminTable from '../../components/admin/AdminTable';
 import useAdminList from '../../utils/useAdminList';
 import { fetchSellers, setSellerStatus, deleteSeller } from '../../features/admin/adminThunks';
 import { fmtDate, STATUS_LABEL, STATUS_CLASS } from '../../utils/format';
+import BankMiniTable from '../../components/admin/BankMiniTable';
 
 export default function AdminSellers() {
   const dispatch = useDispatch();
@@ -47,6 +48,7 @@ export default function AdminSellers() {
         </span>
       ),
     },
+    { label: 'Bank Details', render: (r) => <BankMiniTable seller={r} /> },
     { label: 'Products', render: (r) => r.product_count },
     { label: 'Registered', sort: 'date', render: (r) => fmtDate(r.created_at) },
     {
@@ -61,8 +63,8 @@ export default function AdminSellers() {
           {r.approval_status !== 'APPROVED' && (
             <button
               className="btn btn-primary btn-sm"
-              disabled={!r.profile_completed}
-              title={r.profile_completed ? '' : 'Seller has not completed the profile yet'}
+              disabled={!r.profile_completed || !r.bank_count}
+              title={r.profile_completed && r.bank_count ? '' : 'Seller must complete KYC and add a bank account first'}
               onClick={() => change(r, 'APPROVED')}
             >
               Approve

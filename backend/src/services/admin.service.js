@@ -2,6 +2,8 @@ const AppError = require('../utils/AppError');
 const { parsePaging } = require('../utils/paging');
 const repo = require('../repositories/admin.repository');
 
+const bankService = require('./bank.service');
+
 const paged = async (fn, sorts, defaultSort, query, size) => {
   const pg = parsePaging(query, sorts, defaultSort, size);
   const data = await fn(pg);
@@ -17,7 +19,7 @@ exports.listApprovals = () => repo.listApprovals();
 
 exports.setSellerStatus = async (userId, status) => {
   const row = await repo.setSellerStatus(userId, status);
-  if (!row) throw new AppError('Seller not found, or the seller has not completed the profile (KYC) yet', 400);
+    if (!row) throw new AppError('Seller not found, or the seller has not completed the profile (KYC) and added a bank account yet', 400);
   return row;
 };
 
@@ -34,3 +36,5 @@ exports.deleteSeller = async (id) => {
     throw new AppError('This seller already has orders, so the account cannot be deleted. Use Hold instead.', 409);
   }
 };
+
+exports.revealBank = (adminId, sellerId, bankId) => bankService.reveal(adminId, sellerId, bankId);

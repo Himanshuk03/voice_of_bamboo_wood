@@ -8,3 +8,9 @@ export const updateProductApi = (id, formData) => api.put(`/seller/products/${id
 export const updateStockApi = (id, stock) => api.patch(`/seller/products/${id}/stock`, { stock });
 export const deleteProductApi = (id) => api.delete(`/seller/products/${id}`);
 export const saveProfileApi = (payload) => api.put('/seller/profile', payload);
+
+export const listBanksApi = () => api.get('/seller/banks');
+export const addBankApi = (payload) => api.post('/seller/banks', payload);
+export const setPrimaryBankApi = (id) => api.patch(`/seller/banks/${id}/primary`);
+export const deleteBankApi = (id) => api.delete(`/seller/banks/${id}`);
+export const lookupIfscApi = (code) => api.get(`/seller/ifsc/${code}`);

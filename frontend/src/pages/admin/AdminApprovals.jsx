@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchApprovals, setSellerStatus } from '../../features/admin/adminThunks';
-import { fmtDateTime } from '../../utils/format';
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchApprovals,
+  setSellerStatus,
+} from "../../features/admin/adminThunks";
+import { fmtDateTime } from "../../utils/format";
 
 const COLUMNS = [
-  { status: 'PENDING', title: 'Requests - PENDING', cls: 'badge-orange' },
-  { status: 'APPROVED', title: 'Requests - PASS', cls: 'badge-green' },
-  { status: 'BLOCKED', title: 'Requests - HOLD', cls: 'badge-red' },
+  { status: "PENDING", title: "Requests - PENDING", cls: "badge-orange" },
+  { status: "APPROVED", title: "Requests - PASS", cls: "badge-green" },
+  { status: "BLOCKED", title: "Requests - HOLD", cls: "badge-red" },
 ];
 
 export default function AdminApprovals() {
   const dispatch = useDispatch();
   const { rows, loading, error } = useSelector((s) => s.admin.approvals);
-  const [actionError, setActionError] = useState('');
+  const [actionError, setActionError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
   useEffect(() => {
@@ -20,9 +23,9 @@ export default function AdminApprovals() {
   }, [dispatch]);
 
   const change = async (seller, status) => {
-    const word = status === 'APPROVED' ? 'Approve (PASS)' : 'Put on HOLD';
+    const word = status === "APPROVED" ? "Approve (PASS)" : "Put on HOLD";
     if (!window.confirm(`${word}: "${seller.shop_name}"?`)) return;
-    setActionError('');
+    setActionError("");
     setBusyId(seller.id);
     try {
       await dispatch(setSellerStatus({ id: seller.id, status })).unwrap();
@@ -46,31 +49,60 @@ export default function AdminApprovals() {
           return (
             <div className="approval-col" key={col.status}>
               <h3>
-                {col.title} <span className={`badge ${col.cls}`}>{items.length}</span>
+                {col.title}{" "}
+                <span className={`badge ${col.cls}`}>{items.length}</span>
               </h3>
               {items.length === 0 && <p className="hint">None</p>}
               {items.map((s) => (
                 <div className="approval-card" key={s.id}>
                   <strong>{s.shop_name}</strong>
-                  <span>{s.name} · {s.mobile}</span>
-                  <small>{s.cur_city ? `${s.cur_city}, ${s.cur_state}` : 'Address not added yet'}</small>
-                  <small>Registered {fmtDateTime(s.created_at)}</small>
-                  <span className={`badge ${s.profile_completed ? 'badge-green' : 'badge-orange'}`}>
-                    KYC {s.profile_completed ? 'complete' : 'incomplete'}
+                  <span>
+                    {s.name} · {s.mobile}
                   </span>
+                  <small>
+                    {s.cur_city
+                      ? `${s.cur_city}, ${s.cur_state}`
+                      : "Address not added yet"}
+                  </small>
+                  <small>Registered {fmtDateTime(s.created_at)}</small>
+                  <span
+                    className={`badge ${s.profile_completed ? "badge-green" : "badge-orange"}`}
+                  >
+                    KYC {s.profile_completed ? "complete" : "incomplete"}
+                  </span>
+
+                  <span
+                    className={`badge ${s.bank_count > 0 ? "badge-green" : "badge-orange"}`}
+                  >
+                    Bank Details{" "}
+                    {s.bank_count > 0 ? "Complete" : "Not-Complete"}
+                  </span>
+
                   <div className="row-actions">
-                    {s.approval_status !== 'APPROVED' && (
+                    {s.approval_status !== "APPROVED" && (
                       <button
                         className="btn btn-primary btn-sm"
-                        disabled={!s.profile_completed || busyId === s.id}
-                        title={s.profile_completed ? '' : 'Seller has not completed the profile yet'}
-                        onClick={() => change(s, 'APPROVED')}
+                        disabled={
+                          !s.profile_completed ||
+                          !s.bank_count ||
+                          busyId === s.id
+                        }
+                        title={
+                          s.profile_completed && s.bank_count
+                            ? ""
+                            : "Seller must complete KYC and add a bank account first"
+                        }
+                        onClick={() => change(s, "APPROVED")}
                       >
                         Approve
                       </button>
                     )}
-                    {s.approval_status !== 'BLOCKED' && (
-                      <button className="btn btn-danger btn-sm" disabled={busyId === s.id} onClick={() => change(s, 'BLOCKED')}>
+                    {s.approval_status !== "BLOCKED" && (
+                      <button
+                        className="btn btn-danger btn-sm"
+                        disabled={busyId === s.id}
+                        onClick={() => change(s, "BLOCKED")}
+                      >
                         Hold
                       </button>
                     )}

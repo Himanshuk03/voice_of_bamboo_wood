@@ -1,14 +1,28 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice } from "@reduxjs/toolkit";
 import {
-  fetchApplication, applySeller, fetchMyProducts,
-  createProduct, updateProduct, updateStock, deleteProduct,saveSellerProfile,
-} from './sellerThunks';
-import { logout, verifyOtp } from '../auth/authThunks';
+  fetchApplication,
+  applySeller,
+  fetchMyProducts,
+  createProduct,
+  updateProduct,
+  updateStock,
+  deleteProduct,
+  saveSellerProfile,
+} from "./sellerThunks";
+import { logout, verifyOtp } from "../auth/authThunks";
+
+import {
+  fetchBanks,
+  addBank,
+  setPrimaryBank,
+  deleteBank,
+} from "./sellerThunks";
 
 const initialState = {
   application: null,
   applicationLoaded: false,
   products: [],
+  banks: [],
   loading: false,
   error: null,
 };
@@ -18,8 +32,13 @@ const replaceProduct = (state, action) => {
   if (i !== -1) state.products[i] = action.payload;
 };
 
+const setBanks = (state, action) => {
+  state.banks = action.payload;
+  if (state.application) state.application.bank_count = action.payload.length;
+};
+
 const sellerSlice = createSlice({
-  name: 'seller',
+  name: "seller",
   initialState,
   extraReducers: (builder) => {
     builder
@@ -34,9 +53,9 @@ const sellerSlice = createSlice({
         state.application = action.payload;
       })
       .addCase(saveSellerProfile.fulfilled, (state, action) => {
-  state.application = action.payload;
-  state.applicationLoaded = true;
-})
+        state.application = action.payload;
+        state.applicationLoaded = true;
+      })
       .addCase(fetchMyProducts.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -54,6 +73,10 @@ const sellerSlice = createSlice({
       })
       .addCase(updateProduct.fulfilled, replaceProduct)
       .addCase(updateStock.fulfilled, replaceProduct)
+      .addCase(fetchBanks.fulfilled, setBanks)
+      .addCase(addBank.fulfilled, setBanks)
+      .addCase(setPrimaryBank.fulfilled, setBanks)
+      .addCase(deleteBank.fulfilled, setBanks)
       .addCase(deleteProduct.fulfilled, (state, action) => {
         state.products = state.products.filter((p) => p.id !== action.payload);
       })

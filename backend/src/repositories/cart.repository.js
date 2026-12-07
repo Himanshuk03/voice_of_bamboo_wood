@@ -1,7 +1,7 @@
 const pool = require('../config/db');
 
 // Product is active and its seller is approved
-const AVAILABLE = `(p.is_active AND sp.approval_status = 'APPROVED')`;
+const AVAILABLE = `p.is_active`;
 
 exports.getCart = async (userId) => {
   const { rows } = await pool.query(

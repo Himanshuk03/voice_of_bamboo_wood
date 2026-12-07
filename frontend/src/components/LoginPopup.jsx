@@ -19,8 +19,10 @@
 
 //   if (!loginOpen) return null;
 
+//   const isAdmin = loginMode === 'ADMIN';
 //   const isSeller = loginMode === 'SELLER';
-//   const isRegister = loginPurpose === 'REGISTER';
+//   const isRegister = !isAdmin && loginPurpose === 'REGISTER';
+//   const purpose = isRegister ? 'REGISTER' : 'LOGIN';
 //   const setField = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
 //   const close = () => {
@@ -35,9 +37,9 @@
 //     dispatch(resetOtpFlow());
 //   };
 
-//   const switchPurpose = (purpose) => {
-//     if (purpose === loginPurpose) return;
-//     dispatch(setLoginPurpose(purpose));
+//   const switchPurpose = (p) => {
+//     if (p === loginPurpose) return;
+//     dispatch(setLoginPurpose(p));
 //     dispatch(resetOtpFlow());
 //   };
 
@@ -47,7 +49,7 @@
 //       sendOtp({
 //         mobile: form.mobile,
 //         account_type: loginMode,
-//         purpose: loginPurpose,
+//         purpose,
 //         email: isRegister ? form.email.trim() : '',
 //       })
 //     );
@@ -55,12 +57,7 @@
 
 //   const handleVerify = (e) => {
 //     e.preventDefault();
-//     const payload = {
-//       mobile: form.mobile,
-//       otp: form.otp,
-//       account_type: loginMode,
-//       purpose: loginPurpose,
-//     };
+//     const payload = { mobile: form.mobile, otp: form.otp, account_type: loginMode, purpose };
 //     if (isRegister) {
 //       payload.name = form.name.trim();
 //       payload.email = form.email.trim();
@@ -75,32 +72,38 @@
 //       .unwrap()
 //       .then((user) => {
 //         close();
-//         if (user.role === 'SELLER') navigate('/seller/products'); // goes to profile page if incomplete
-//         else if (user.role === 'ADMIN') navigate('/admin/sellers');
+//         if (user.role === 'SELLER') navigate('/seller/products');
+//         else if (user.role === 'ADMIN') navigate('/admin/demos'); // Admin lands on Demo-Requests
 //       })
 //       .catch(() => {});
 //   };
 
-//   const title = `${isSeller ? 'Seller' : 'Candidate'} ${isRegister ? 'Registration' : 'Login'}`;
+//   const title = isAdmin
+//     ? 'Admin Login'
+//     : `${isSeller ? 'Seller' : 'Candidate'} ${isRegister ? 'Registration' : 'Login'}`;
 
 //   return (
 //     <Modal title={title} onClose={close}>
-//       <div className="tabs">
-//         <button type="button" className={!isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('CANDIDATE')}>
-//           Candidate
-//         </button>
-//         <button type="button" className={isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('SELLER')}>
-//           Seller (Partner)
-//         </button>
-//       </div>
-//       <div className="tabs">
-//         <button type="button" className={!isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('LOGIN')}>
-//           Login
-//         </button>
-//         <button type="button" className={isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('REGISTER')}>
-//           New? Register
-//         </button>
-//       </div>
+//       {!isAdmin && (
+//         <>
+//           <div className="tabs">
+//             <button type="button" className={!isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('CANDIDATE')}>
+//               Candidate
+//             </button>
+//             <button type="button" className={isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('SELLER')}>
+//               Seller (Partner)
+//             </button>
+//           </div>
+//           <div className="tabs">
+//             <button type="button" className={!isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('LOGIN')}>
+//               Login
+//             </button>
+//             <button type="button" className={isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('REGISTER')}>
+//               New? Register
+//             </button>
+//           </div>
+//         </>
+//       )}
 
 //       {!otpSent ? (
 //         <form onSubmit={handleSend}>
@@ -112,7 +115,7 @@
 //           )}
 
 //           <div className="field">
-//             <label>Mobile Number *</label>
+//             <label>{isAdmin ? 'Admin Mobile Number *' : 'Mobile Number *'}</label>
 //             <input
 //               type="tel"
 //               inputMode="numeric"
@@ -193,10 +196,21 @@
 //           </button>
 //         </form>
 //       )}
+
+//       <p className="admin-link-row">
+//         {isAdmin ? (
+//           <button type="button" className="link-btn" onClick={() => switchMode('CANDIDATE')}>
+//             ← Back to Candidate / Seller login
+//           </button>
+//         ) : (
+//           <button type="button" className="link-btn admin-link" onClick={() => switchMode('ADMIN')}>
+//             Admin Login
+//           </button>
+//         )}
+//       </p>
 //     </Modal>
 //   );
 // }
-
 
 
 
@@ -233,9 +247,18 @@ export default function LoginPopup() {
     setForm(emptyForm);
   };
 
-  const switchMode = (mode) => {
-    if (mode === loginMode) return;
-    dispatch(setLoginMode(mode));
+  const goCandidate = () => {
+    dispatch(setLoginMode('CANDIDATE'));
+    dispatch(setLoginPurpose('LOGIN'));
+    dispatch(resetOtpFlow());
+  };
+  const goSeller = () => {
+    dispatch(setLoginMode('SELLER'));
+    dispatch(setLoginPurpose('REGISTER'));
+    dispatch(resetOtpFlow());
+  };
+  const goAdmin = () => {
+    dispatch(setLoginMode('ADMIN'));
     dispatch(resetOtpFlow());
   };
 
@@ -252,7 +275,7 @@ export default function LoginPopup() {
         mobile: form.mobile,
         account_type: loginMode,
         purpose,
-        email: isRegister ? form.email.trim() : '',
+        email: isRegister || isAdmin ? form.email.trim() : '',
       })
     );
   };
@@ -260,6 +283,7 @@ export default function LoginPopup() {
   const handleVerify = (e) => {
     e.preventDefault();
     const payload = { mobile: form.mobile, otp: form.otp, account_type: loginMode, purpose };
+    if (isAdmin) payload.email = form.email.trim();
     if (isRegister) {
       payload.name = form.name.trim();
       payload.email = form.email.trim();
@@ -275,7 +299,7 @@ export default function LoginPopup() {
       .then((user) => {
         close();
         if (user.role === 'SELLER') navigate('/seller/products');
-        else if (user.role === 'ADMIN') navigate('/admin/demos'); // Admin lands on Demo-Requests
+        else if (user.role === 'ADMIN') navigate('/admin/demos');
       })
       .catch(() => {});
   };
@@ -287,24 +311,14 @@ export default function LoginPopup() {
   return (
     <Modal title={title} onClose={close}>
       {!isAdmin && (
-        <>
-          <div className="tabs">
-            <button type="button" className={!isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('CANDIDATE')}>
-              Candidate
-            </button>
-            <button type="button" className={isSeller ? 'tab active' : 'tab'} onClick={() => switchMode('SELLER')}>
-              Seller (Partner)
-            </button>
-          </div>
-          <div className="tabs">
-            <button type="button" className={!isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('LOGIN')}>
-              Login
-            </button>
-            <button type="button" className={isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('REGISTER')}>
-              New? Register
-            </button>
-          </div>
-        </>
+        <div className="tabs">
+          <button type="button" className={!isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('LOGIN')}>
+            Login
+          </button>
+          <button type="button" className={isRegister ? 'tab active' : 'tab'} onClick={() => switchPurpose('REGISTER')}>
+            New? Register
+          </button>
+        </div>
       )}
 
       {!otpSent ? (
@@ -331,40 +345,41 @@ export default function LoginPopup() {
             />
           </div>
 
-          {isRegister && (
+          {(isRegister || isAdmin) && (
+            <div className="field">
+              <label>Email (optional)</label>
+              <input type="email" value={form.email} onChange={setField('email')} maxLength={150} />
+              {isAdmin && <small className="hint">If you type an email, both mobile and email are checked.</small>}
+            </div>
+          )}
+
+          {isRegister && isSeller && (
             <>
               <div className="field">
-                <label>Email (optional)</label>
-                <input type="email" value={form.email} onChange={setField('email')} maxLength={150} />
+                <label>Shop / Brand Name *</label>
+                <input value={form.shop_name} onChange={setField('shop_name')} minLength={2} maxLength={150} required />
               </div>
+              <p className="msg msg-info">
+                After registering you will complete your profile (PAN, Aadhaar, address and bank details). Our admin
+                then approves your seller account.
+              </p>
+            </>
+          )}
 
-              {isSeller ? (
-                <>
-                  <div className="field">
-                    <label>Shop / Brand Name *</label>
-                    <input value={form.shop_name} onChange={setField('shop_name')} minLength={2} maxLength={150} required />
-                  </div>
-                  <p className="msg msg-info">
-                    After registering you will complete your profile (PAN, Aadhaar and address). Our admin then
-                    approves your seller account.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="field">
-                    <label>Current Address (optional)</label>
-                    <textarea rows={2} value={form.address} onChange={setField('address')} maxLength={500} />
-                  </div>
-                  <div className="field">
-                    <label>Class Type</label>
-                    <select value={form.class_type} onChange={setField('class_type')}>
-                      <option value="">Select</option>
-                      <option value="ONLINE">Online</option>
-                      <option value="OFFLINE">Offline</option>
-                    </select>
-                  </div>
-                </>
-              )}
+          {isRegister && !isSeller && (
+            <>
+              <div className="field">
+                <label>Current Address (optional)</label>
+                <textarea rows={2} value={form.address} onChange={setField('address')} maxLength={500} />
+              </div>
+              <div className="field">
+                <label>Class Type</label>
+                <select value={form.class_type} onChange={setField('class_type')}>
+                  <option value="">Select</option>
+                  <option value="ONLINE">Online</option>
+                  <option value="OFFLINE">Offline</option>
+                </select>
+              </div>
             </>
           )}
 
@@ -399,17 +414,23 @@ export default function LoginPopup() {
         </form>
       )}
 
-      <p className="admin-link-row">
-        {isAdmin ? (
-          <button type="button" className="link-btn" onClick={() => switchMode('CANDIDATE')}>
-            ← Back to Candidate / Seller login
+      <div className="popup-links">
+        {(isSeller || isAdmin) && (
+          <button type="button" className="link-btn" onClick={goCandidate}>
+            ← Candidate Login
           </button>
-        ) : (
-          <button type="button" className="link-btn admin-link" onClick={() => switchMode('ADMIN')}>
+        )}
+        {!isSeller && (
+          <button type="button" className="link-btn" onClick={goSeller}>
+            Seller New? Register or Login
+          </button>
+        )}
+        {!isAdmin && (
+          <button type="button" className="link-btn" onClick={goAdmin}>
             Admin Login
           </button>
         )}
-      </p>
+      </div>
     </Modal>
   );
 }

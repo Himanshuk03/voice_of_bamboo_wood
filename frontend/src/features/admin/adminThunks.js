@@ -1,35 +1,7 @@
-// import { createAsyncThunk } from '@reduxjs/toolkit';
-// import { listSellersApi, setSellerStatusApi } from './adminService';
-// import { getError } from '../../utils/getError';
-
-// export const fetchSellers = createAsyncThunk('admin/fetchSellers', async (_, { rejectWithValue }) => {
-//   try {
-//     const res = await listSellersApi();
-//     return res.data.data.sellers;
-//   } catch (err) {
-//     return rejectWithValue(getError(err));
-//   }
-// });
-
-// export const setSellerStatus = createAsyncThunk(
-//   'admin/setSellerStatus',
-//   async ({ id, status }, { rejectWithValue }) => {
-//     try {
-//       await setSellerStatusApi(id, status);
-//       return { id, status };
-//     } catch (err) {
-//       return rejectWithValue(getError(err));
-//     }
-//   }
-// );
-
-
-
-
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   listSellersApi, listApprovalsApi, listCandidatesApi, listDemosApi,
-  listProductsApi, listOrdersApi, setSellerStatusApi,
+  listProductsApi, listOrdersApi, setSellerStatusApi, setDemoStatusApi, deleteSellerApi,
 } from './adminService';
 import { getError } from '../../utils/getError';
 
@@ -62,3 +34,24 @@ export const setSellerStatus = createAsyncThunk(
     }
   }
 );
+
+export const setDemoStatus = createAsyncThunk(
+  'admin/setDemoStatus',
+  async ({ id, status }, { rejectWithValue }) => {
+    try {
+      await setDemoStatusApi(id, status);
+      return { id, status };
+    } catch (err) {
+      return rejectWithValue(getError(err));
+    }
+  }
+);
+
+export const deleteSeller = createAsyncThunk('admin/deleteSeller', async (id, { rejectWithValue }) => {
+  try {
+    await deleteSellerApi(id);
+    return id;
+  } catch (err) {
+    return rejectWithValue(getError(err));
+  }
+});

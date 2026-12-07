@@ -1,17 +1,3 @@
-// const AppError = require('../utils/AppError');
-// const repo = require('../repositories/admin.repository');
-
-// exports.listSellers = () => repo.listSellers();
-
-// exports.setSellerStatus = async (userId, status) => {
-//   const row = await repo.setSellerStatus(userId, status);
-//   if (!row) throw new AppError('Seller not found, or the seller has not completed the profile (KYC) yet', 400);
-//   return row;
-// };
-
-
-
-
 const AppError = require('../utils/AppError');
 const { parsePaging } = require('../utils/paging');
 const repo = require('../repositories/admin.repository');
@@ -33,4 +19,18 @@ exports.setSellerStatus = async (userId, status) => {
   const row = await repo.setSellerStatus(userId, status);
   if (!row) throw new AppError('Seller not found, or the seller has not completed the profile (KYC) yet', 400);
   return row;
+};
+
+exports.setDemoStatus = async (id, status) => {
+  const row = await repo.setDemoStatus(id, status);
+  if (!row) throw new AppError('Demo request not found', 404);
+  return row;
+};
+
+exports.deleteSeller = async (id) => {
+  const result = await repo.deleteSeller(id);
+  if (result === 'NOT_FOUND') throw new AppError('Seller not found', 404);
+  if (result === 'HAS_ORDERS') {
+    throw new AppError('This seller already has orders, so the account cannot be deleted. Use Hold instead.', 409);
+  }
 };

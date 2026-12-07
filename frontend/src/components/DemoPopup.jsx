@@ -4,11 +4,12 @@
 // import { closeDemo } from '../app/uiSlice';
 // import { requestDemo } from '../features/demo/demoThunks';
 
+// const emptyDemo = { name: '', mobile: '', email: '' };
 
 // export default function DemoPopup() {
 //   const dispatch = useDispatch();
 //   const { demoOpen } = useSelector((s) => s.ui);
-//   const [form, setForm] = useState({ name: '', mobile: '' });
+//   const [form, setForm] = useState(emptyDemo);
 //   const [loading, setLoading] = useState(false);
 //   const [msg, setMsg] = useState({ type: '', text: '' });
 
@@ -23,10 +24,19 @@
 //     e.preventDefault();
 //     setLoading(true);
 //     setMsg({ type: '', text: '' });
+
+//     const payload = {
+//       name: form.name.trim(),
+//       mobile: form.mobile,
+//     };
+//     if (form.email.trim()) {
+//       payload.email = form.email.trim();
+//     }
+
 //     try {
-//       const text = await dispatch(requestDemo({ name: form.name.trim(), mobile: form.mobile })).unwrap();
+//       const text = await dispatch(requestDemo(payload)).unwrap();
 //       setMsg({ type: 'success', text });
-//       setForm({ name: '', mobile: '' });
+//       setForm(emptyDemo);
 //     } catch (errText) {
 //       setMsg({ type: 'error', text: errText });
 //     } finally {
@@ -60,6 +70,16 @@
 //             required
 //           />
 //         </div>
+//         <div className="field">
+//           <label>Email (optional)</label>
+//           <input
+//             type="email"
+//             placeholder="you@example.com"
+//             value={form.email}
+//             onChange={(e) => setForm({ ...form, email: e.target.value })}
+//             maxLength={150}
+//           />
+//         </div>
 //         {msg.text && (
 //           <p className={`msg ${msg.type === 'success' ? 'msg-success' : 'msg-error'}`}>{msg.text}</p>
 //         )}
@@ -79,12 +99,12 @@ import Modal from './Modal';
 import { closeDemo } from '../app/uiSlice';
 import { requestDemo } from '../features/demo/demoThunks';
 
-const emptyDemo = { name: '', mobile: '', email: '' };
+const empty = { name: '', mobile: '', email: '' };
 
 export default function DemoPopup() {
   const dispatch = useDispatch();
   const { demoOpen } = useSelector((s) => s.ui);
-  const [form, setForm] = useState(emptyDemo);
+  const [form, setForm] = useState(empty);
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
 
@@ -99,19 +119,12 @@ export default function DemoPopup() {
     e.preventDefault();
     setLoading(true);
     setMsg({ type: '', text: '' });
-
-    const payload = {
-      name: form.name.trim(),
-      mobile: form.mobile,
-    };
-    if (form.email.trim()) {
-      payload.email = form.email.trim();
-    }
-
     try {
-      const text = await dispatch(requestDemo(payload)).unwrap();
+      const text = await dispatch(
+        requestDemo({ name: form.name.trim(), mobile: form.mobile, email: form.email.trim() })
+      ).unwrap();
       setMsg({ type: 'success', text });
-      setForm(emptyDemo);
+      setForm(empty);
     } catch (errText) {
       setMsg({ type: 'error', text: errText });
     } finally {
@@ -149,7 +162,6 @@ export default function DemoPopup() {
           <label>Email (optional)</label>
           <input
             type="email"
-            placeholder="you@example.com"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             maxLength={150}

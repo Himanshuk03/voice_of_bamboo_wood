@@ -50,17 +50,14 @@ exports.softDelete = async (id, sellerId) => {
   return rows[0];
 };
 
-// Public list for Buy Flutes: only active products of approved, active sellers
+// Public list: every active product. A seller on Hold does not hide old products.
 exports.listPublic = async () => {
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.type, p.description, p.price, p.mrp, 
-       p.stock, p.image_url, p.updated_at, sp.shop_name
+    `SELECT p.id, p.name, p.type, p.description, p.price, p.mrp, p.stock,
+            p.image_url, p.updated_at, sp.shop_name
        FROM products p
        JOIN seller_profiles sp ON sp.user_id = p.seller_id
-       JOIN users u ON u.id = p.seller_id
       WHERE p.is_active = TRUE
-        AND sp.approval_status = 'APPROVED'
-        AND u.is_active = TRUE
       ORDER BY p.created_at DESC, p.id DESC`
   );
   return rows;

@@ -251,7 +251,8 @@ export default function SellerProfile() {
       </div>
       {!application.profile_completed && (
         <p className="msg msg-info">
-          Please complete your profile. Our admin can approve your seller account only after this is done.
+          You can Add Products only after completion of your Seller Profile. Please complete your profile as soon
+          as possible so that admin can approve your seller account.
         </p>
       )}
       {application.profile_completed && status === 'PENDING' && (

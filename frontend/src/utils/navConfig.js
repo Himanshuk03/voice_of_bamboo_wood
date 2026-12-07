@@ -21,7 +21,7 @@ export const MENU_LINKS = {
     { label: 'Sellers', to: '/admin/sellers' },
     { label: 'Candidates', to: '/admin/candidates' },
     { label: 'Demo-Requests', to: '/admin/demos' },
-    { label: 'Approval-Requests', to: '/admin/approvals' },
+    { label: 'Seller-Approval-Requests', to: '/admin/approvals' },
     { label: 'Flute-Products', to: '/admin/products' },
     { label: 'Flute-Orders', to: '/admin/orders' },
   ],

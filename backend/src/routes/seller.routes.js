@@ -47,7 +47,7 @@ router.get('/application', authenticate, allowRoles('SELLER'), sellerCtrl.getApp
 router.put('/profile', authenticate, allowRoles('SELLER'), validate(profileSchema), sellerCtrl.saveProfile);
 
 // Products (approved sellers only)
-router.get('/products', ...sellerOnly, productCtrl.listMine);
+router.get('/products', authenticate, allowRoles('SELLER'), productCtrl.listMine);
 router.post('/products', ...sellerOnly, uploadProductImage, validate(productSchema), productCtrl.create);
 router.put('/products/:id', ...sellerOnly, validateId, uploadProductImage, validate(productSchema), productCtrl.update);
 router.patch('/products/:id/stock', ...sellerOnly, validateId, validate(stockSchema), productCtrl.updateStock);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchApprovals, setSellerStatus } from '../../features/admin/adminThunks';
-import { fmtDate } from '../../utils/format';
+import { fmtDateTime } from '../../utils/format';
 
 const COLUMNS = [
   { status: 'PENDING', title: 'Requests - PENDING', cls: 'badge-orange' },
@@ -35,7 +35,7 @@ export default function AdminApprovals() {
 
   return (
     <div>
-      <h2>Approval Requests</h2>
+      <h2>Seller Approval Requests</h2>
       {error && <p className="msg msg-error">{error}</p>}
       {actionError && <p className="msg msg-error">{actionError}</p>}
       {loading && rows.length === 0 && <p>Loading...</p>}
@@ -54,7 +54,7 @@ export default function AdminApprovals() {
                   <strong>{s.shop_name}</strong>
                   <span>{s.name} · {s.mobile}</span>
                   <small>{s.cur_city ? `${s.cur_city}, ${s.cur_state}` : 'Address not added yet'}</small>
-                  <small>Registered {fmtDate(s.created_at)}</small>
+                  <small>Registered {fmtDateTime(s.created_at)}</small>
                   <span className={`badge ${s.profile_completed ? 'badge-green' : 'badge-orange'}`}>
                     KYC {s.profile_completed ? 'complete' : 'incomplete'}
                   </span>

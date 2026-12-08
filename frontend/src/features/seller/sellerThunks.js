@@ -6,7 +6,7 @@ import {
 import { getError } from '../../utils/getError';
 
 import {
-  listBanksApi, addBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi,
+  listBanksApi, addBankApi, updateBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi,
 } from './sellerService';
 
 const run = (fn) => async (arg, { rejectWithValue }) => {
@@ -60,23 +60,13 @@ export const saveSellerProfile = createAsyncThunk(
   run(async (payload) => (await saveProfileApi(payload)).data.data.application)
 );
 
-export const fetchBanks = createAsyncThunk(
-  'seller/fetchBanks',
-  run(async () => (await listBanksApi()).data.data.banks)
+// These return { banks } (and { id } after adding)
+export const fetchBanks = createAsyncThunk('seller/fetchBanks', run(async () => (await listBanksApi()).data.data));
+export const addBank = createAsyncThunk('seller/addBank', run(async (fd) => (await addBankApi(fd)).data.data));
+export const updateBank = createAsyncThunk(
+  'seller/updateBank',
+  run(async ({ id, formData }) => (await updateBankApi(id, formData)).data.data)
 );
-export const addBank = createAsyncThunk(
-  'seller/addBank',
-  run(async (payload) => (await addBankApi(payload)).data.data.banks)
-);
-export const setPrimaryBank = createAsyncThunk(
-  'seller/setPrimaryBank',
-  run(async (id) => (await setPrimaryBankApi(id)).data.data.banks)
-);
-export const deleteBank = createAsyncThunk(
-  'seller/deleteBank',
-  run(async (id) => (await deleteBankApi(id)).data.data.banks)
-);
-export const lookupIfsc = createAsyncThunk(
-  'seller/lookupIfsc',
-  run(async (code) => (await lookupIfscApi(code)).data.data.bank)
-);
+export const setPrimaryBank = createAsyncThunk('seller/setPrimaryBank', run(async (id) => (await setPrimaryBankApi(id)).data.data));
+export const deleteBank = createAsyncThunk('seller/deleteBank', run(async (id) => (await deleteBankApi(id)).data.data));
+export const lookupIfsc = createAsyncThunk('seller/lookupIfsc', run(async (code) => (await lookupIfscApi(code)).data.data.bank));

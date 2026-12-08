@@ -742,3 +742,108 @@ Second thing, in this there should be 'Bank Details Not-Complete' like how writt
 
 13) In Seller environment after Login, under nav 'My Product List'- When seller during adding product after click to 'Add Your Product Now', then maximum 5 images of product can upload and one 3D view should be along with image at last, these images and 3D view should display in card that way where we can see by right arrow or left arrow features in card & when we click to left or right arrow then images should come like we are turning a new page in animated effect likewise and images should be visible clearly perfectly, it should not like some portion of image got cutted likewise. When we touch to card it should slowly come-up with hover.
 Second thing, inside this card of product display, few more details compulsory to select, I want- 1- 'Holding Style'- here can select only one among 'Left Handed Flute' & 'Right Handed Flute'; in next row 2- 'Thread Color Combination on Flute'- 3 options(could select only one)- Default Color, Without Thread, Select any two colors (here inside this compulsory to select two thread color like selecting from Red Green Blue Pink Kesariyaa Yellow Maroon Purple Brown White Orange- in first and in second again these same color with small circle mark like filled with colors would be repeated likewise ); One more details in next I want 3- 'Select Any One Flute Type'- 'With Natural Knot Bamboo' or 'Artificial Qork Flute' and these 3 are compulsory to select likewise. And inside card all details should be properly inclined and after adding should reflect in module environment where ever it is present like in Buy Flutes Nav  in common environment, in Seller environment, in Admin Enviornment - Flute Products and in Candidate environment after login in all likewise or without login in common module environment likewise. At last I want to say when seller added product , then this should also be like 'Approve this Product' under Admin module enviornment  inside new nav 'Product Approval Requests' same like as in 'Approval Requests'-(Consists all info about which which sellers with her/gis details in card likewise ) and this 'Approval Requests' nav is approval for sellers registered, so name this as 'Seller Approval Requests'.
+
+14) Now, after seller login, when he clicks to My Profile from avatar icon, then the entire form which is getting loading, I want few things like how I did in particular organization in real time- I want here the aadhaar number which should be linked with the mobile number which seller is using in his profile login/register and the bank account details also should be linked with the seller rofile login/register number. in Bank details fillup form, during entering the details, this info should also given in small like- Mobile number should be linked with Bank Account compulsory, other wise during payout it could create problem, it will ont done tll correct linked mobile with bank dtails mobile linked likewise. the Name (of seller in profile) should be same as that of Account Holder Name likewise, should check both likewise I am saying.
+
+Second, when I enter ifsc code , then it is fetching correctly bank name and Branch, but in input field Account Number- it is takig any random wrong account number, it should here also check verify whether this entered account number is SBI or ICICI or HDFC or any other likewise correctly like real time. I am not saying that you fetch Holder Name also as it is paid one, but till what I said , I want safely correct.
+
+Third, remember My Profile , the seller can change his Name and Mobile one time if by mistake she/he gave wrong number of mobile which is not matching with bank dtails, it should match with bank details and aadhaar details, but only one time edit and there near at top it should be written like in button- You Can Edit Your ame, and next button 'You can Edit Your Mobile only one time' and if seller edited and again tries to click, there at button should be written- 'You already Edited One Time Your Name, maximum Edit allowed 1 time' and at beside mobile field- 'You already Edited Your Mobile,maximum Edit allowed 1 time' likewise I am saying. Remember while entering mobile, if from database it already exists then it should inform by saying-on first time- 'This mobile number already taken, choose different' but second time onwards suppose again type mobile number which also exists then should give info message- 'Sorry this mobile number also taken, try with another' likewise.
+
+Fourth, the entire My Profile page is not proper , I mean I am saying that the button Update Profile should be at bottom below that Bank Details part likewise. And when entire detail or any even single details edited, and after that on click to Update Profile button it should update existing profile or bank details likewise. This Update Profile button shuld be at bottom likewise. 
+
+--------------------------------------
+I recently few days back created my account on razorpay. But not able to see RazorpayX/ x.razorpay.co page, and getting this message- Access denied
+Access denied
+You can get in touch with your business owner to provide you access to RazorpayX. They can add you from Manage Team section in My Account & Settings.
+
+If the issue persists,
+
+Contact Support. Kindly help me out.
+--------------------------------------
+
+--------------------------------------
+Razorpay AI chat
+
+There are a few ways to add Razorpay to a website depending on your setup.
+
+How would you like to integrate Razorpay on your website?
+
+
+Custom code (Standard Checkout with server + client)
+
+Ecommerce platform plugin (Shopify, WooCommerce, Magento, etc.)
+
+No-code (Payment Pages / Payment Links)
+
+Quick Integration (no server code needed)
+Let me know which option fits your setup once you've decided, and I'll walk you through the exact steps.
+
+
+
+
+actually my website is  for home tution kind things which is tax excempted, so the students who want to pay fees  or add this course to cart then Buy now at Rs4000 like suppose, so tell me do i need paid razorpay
+
+Found results for Razorpay pricing fees charges per transaction
+
+Found results for Payment Gateway integration for website
+There's no "paid vs free" Razorpay plan to choose from — there's no setup fee or subscription. Razorpay works on a pay-as-you-go model: under the Standard plan (for small/medium businesses), it charges 2% per transaction (plus 18% GST on that fee), deducted only when a payment actually goes through. There's no monthly cost. GST registration isn't mandatory unless your turnover exceeds ₹20 lakhs. (Source: payments/payments/faqs)
+
+For your cart/"Buy Now at ₹4000" flow, you'd typically use Standard Checkout (Razorpay's hosted checkout popup) with a server-side order creation step.
+
+Web Integration - Standard Checkout
+Payments FAQs
+Quick Integration
+
+
+
+ok if i need standard checkout like things then tell how to do setup ? or if i need pai razorpay account subscriptions, because  when candidate click to buy , whatever the mode of payment he used to  pay, this paid amount after your eductions tell me what i will get
+
+Found results for Standard Checkout integration steps website
+
+Found results for settlement amount after fees deduction
+No subscription needed — Razorpay has no monthly/paid plan. You just create a free account, complete KYC, and pay only a per-transaction fee (2% + 18% GST on that fee under Standard pricing), deducted automatically before settlement.
+
+Example for ₹4,000 payment:
+
+Item	Amount
+Payment	₹4,000.00
+Fee (2%)	-₹80.00
+Tax (18% GST on fee)	-₹14.40
+Settled to your account	₹3,905.60
+(Source: payments/settlements)
+
+Standard Checkout setup (website):
+
+Create an order on your server via Orders API, passing the order_id to checkout.
+Add the Pay button/checkout script on your webpage (shows Razorpay's popup with all payment modes — cards, UPI, netbanking, wallets).
+Handle success/failure and store razorpay_payment_id, razorpay_order_id, razorpay_signature.
+Verify the payment signature on your server (mandatory).
+Verify payment status via Dashboard/webhooks.
+bash
+
+
+curl -X POST https://api.razorpay.com/v1/orders \
+-u [YOUR_KEY_ID]:[YOUR_KEY_SECRET] \
+-H "Content-Type: application/json" \
+-d '{
+  "amount": 400000,
+  "currency": "INR",
+  "receipt": "course_order_1"
+}'
+(amount is in paise, so ₹4000 = 400000)
+
+Full build details: Integration Steps Links-
+https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps
+
+https://razorpay.com/docs/payments/settlements
+
+Standard Checkout Integration Steps
+About Settlements
+Payments FAQs
+
+
+
+
+
+Ask Ask Docs AI
+--------------------------------------

@@ -8,8 +8,9 @@ const PROFILE_SELECT = `
          sp.cur_line1, sp.cur_line2, sp.cur_city, sp.cur_state, sp.cur_pincode, sp.cur_country,
          sp.perm_same_as_current,
          sp.perm_line1, sp.perm_line2, sp.perm_city, sp.perm_state, sp.perm_pincode, sp.perm_country,
-                  u.name, u.mobile, u.email,
-         (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = sp.user_id) AS bank_count
+                           u.name, u.mobile, u.email, u.name_edit_count,
+         (SELECT COUNT(*)::int FROM seller_bank_accounts b
+           WHERE b.seller_id = sp.user_id AND b.cheque_file IS NOT NULL) AS bank_count
     FROM seller_profiles sp
     JOIN users u ON u.id = sp.user_id`;
 
@@ -46,3 +47,16 @@ exports.saveProfile = (userId, d) =>
       d.perm.line1, d.perm.line2, d.perm.city, d.perm.state, d.perm.pincode, d.perm.country,
     ]
   );
+
+
+
+
+// Atomic: only works while the name has never been edited. Returns true if the name was changed.
+exports.updateName = async (userId, name) => {
+  const r = await pool.query(
+    `UPDATE users SET name = $2, name_edit_count = name_edit_count + 1
+      WHERE id = $1 AND role = 'SELLER' AND name_edit_count < 1`,
+    [userId, name]
+  );
+  return r.rowCount > 0;
+};

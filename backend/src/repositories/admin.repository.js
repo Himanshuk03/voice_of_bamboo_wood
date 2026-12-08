@@ -1,11 +1,25 @@
-const pool = require('../config/db');
+const pool = require("../config/db");
 
 const SORTS = {
-  sellers: { name: 'LOWER(u.name)', shop: 'LOWER(sp.shop_name)', date: 'sp.created_at', status: 'sp.approval_status' },
-  candidates: { name: 'LOWER(u.name)', date: 'u.created_at' },
-  demos: { name: 'LOWER(name)', date: 'created_at', status: 'status' },
-  products: { name: 'LOWER(p.name)', price: 'p.price', date: 'p.created_at', stock: 'p.stock' },
-  orders: { date: 'o.created_at', name: 'LOWER(o.ship_name)', amount: 'o.total_amount' },
+  sellers: {
+    name: "LOWER(u.name)",
+    shop: "LOWER(sp.shop_name)",
+    date: "sp.created_at",
+    status: "sp.approval_status",
+  },
+  candidates: { name: "LOWER(u.name)", date: "u.created_at" },
+  demos: { name: "LOWER(name)", date: "created_at", status: "status" },
+  products: {
+    name: "LOWER(p.name)",
+    price: "p.price",
+    date: "p.created_at",
+    stock: "p.stock",
+  },
+  orders: {
+    date: "o.created_at",
+    name: "LOWER(o.ship_name)",
+    amount: "o.total_amount",
+  },
 };
 exports.SORTS = SORTS;
 
@@ -18,12 +32,13 @@ exports.listSellers = async (pg) => {
             sp.shop_name, sp.approval_status, sp.created_at, sp.profile_completed,
             sp.pan_last4, sp.aadhaar_last4, sp.cur_city, sp.cur_state,
             (SELECT COUNT(*)::int FROM products p WHERE p.seller_id = u.id AND p.is_active) AS product_count,
-            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id) AS bank_count,
+            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id AND b.cheque_file IS NOT NULL) AS bank_count,
             COALESCE((
               SELECT json_agg(json_build_object(
                        'id', b.id, 'bank_name', b.bank_name, 'branch_name', b.branch_name,
                        'ifsc', b.ifsc, 'holder_name', b.holder_name,
-                       'account_last4', b.account_last4, 'is_primary', b.is_primary
+                                              'account_last4', b.account_last4, 'is_primary', b.is_primary,
+                       'has_cheque', (b.cheque_file IS NOT NULL)
                      ) ORDER BY b.is_primary DESC, b.id)
                 FROM seller_bank_accounts b WHERE b.seller_id = u.id
             ), '[]'::json) AS bank_accounts,
@@ -33,21 +48,20 @@ exports.listSellers = async (pg) => {
       WHERE (u.name ILIKE $1 OR u.mobile ILIKE $1 OR u.email ILIKE $1 OR sp.shop_name ILIKE $1)
       ORDER BY ${pg.orderBy}, u.id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset]
+    [like(pg), pg.limit, pg.offset],
   );
   return result(rows);
 };
-
 
 exports.listApprovals = async () => {
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.mobile, sp.shop_name, sp.approval_status, sp.created_at,
             sp.profile_completed, sp.cur_city, sp.cur_state,
-            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id) AS bank_count
+            (SELECT COUNT(*)::int FROM seller_bank_accounts b WHERE b.seller_id = u.id AND b.cheque_file IS NOT NULL) AS bank_count
        FROM seller_profiles sp
        JOIN users u ON u.id = sp.user_id
       ORDER BY sp.created_at DESC
-      LIMIT 300`
+      LIMIT 300`,
   );
   return { rows, total: rows.length };
 };
@@ -62,7 +76,7 @@ exports.listCandidates = async (pg) => {
         AND (u.name ILIKE $1 OR u.mobile ILIKE $1 OR u.email ILIKE $1)
       ORDER BY ${pg.orderBy}, u.id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset]
+    [like(pg), pg.limit, pg.offset],
   );
   return result(rows);
 };
@@ -74,7 +88,7 @@ exports.listDemos = async (pg) => {
       WHERE (name ILIKE $1 OR mobile ILIKE $1)
       ORDER BY ${pg.orderBy}, id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset]
+    [like(pg), pg.limit, pg.offset],
   );
   return result(rows);
 };
@@ -89,7 +103,7 @@ exports.listProducts = async (pg) => {
         AND (p.name ILIKE $1 OR sp.shop_name ILIKE $1 OR p.type ILIKE $1)
       ORDER BY ${pg.orderBy}, p.id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset]
+    [like(pg), pg.limit, pg.offset],
   );
   return result(rows);
 };
@@ -112,7 +126,7 @@ exports.listOrders = async (pg) => {
       GROUP BY o.id
       ORDER BY ${pg.orderBy}, o.id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset]
+    [like(pg), pg.limit, pg.offset],
   );
   return result(rows);
 };
@@ -121,26 +135,27 @@ exports.listOrders = async (pg) => {
 exports.setSellerStatus = async (userId, status) => {
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
+    await client.query("BEGIN");
     const { rows } = await client.query(
       `UPDATE seller_profiles SET approval_status = $2
         WHERE user_id = $1
           AND ($2 <> 'APPROVED'
                OR (profile_completed = TRUE
-                   AND EXISTS (SELECT 1 FROM seller_bank_accounts b WHERE b.seller_id = $1 AND b.is_primary)))
+                   AND EXISTS (SELECT 1 FROM seller_bank_accounts b
+                           WHERE b.seller_id = $1 AND b.is_primary AND b.cheque_file IS NOT NULL)))
         RETURNING *`,
-      [userId, status]
+      [userId, status],
     );
     if (rows[0]) {
-      await client.query(`UPDATE users SET is_active = $2 WHERE id = $1 AND role = 'SELLER'`, [
-        userId,
-        status === 'APPROVED',
-      ]);
+      await client.query(
+        `UPDATE users SET is_active = $2 WHERE id = $1 AND role = 'SELLER'`,
+        [userId, status === "APPROVED"],
+      );
     }
-    await client.query('COMMIT');
+    await client.query("COMMIT");
     return rows[0];
   } catch (err) {
-    await client.query('ROLLBACK');
+    await client.query("ROLLBACK");
     throw err;
   } finally {
     client.release();
@@ -152,7 +167,7 @@ exports.setDemoStatus = async (id, status) => {
     `UPDATE demo_requests
         SET status = $2::varchar, contacted_at = CASE WHEN $2::varchar = 'CONTACTED' THEN NOW() ELSE NULL END
       WHERE id = $1 RETURNING id, status`,
-    [id, status]
+    [id, status],
   );
   return rows[0];
 };
@@ -161,23 +176,31 @@ exports.setDemoStatus = async (id, status) => {
 exports.deleteSeller = async (userId) => {
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
-    const found = await client.query(`SELECT id FROM users WHERE id = $1 AND role = 'SELLER'`, [userId]);
+    await client.query("BEGIN");
+    const found = await client.query(
+      `SELECT id FROM users WHERE id = $1 AND role = 'SELLER'`,
+      [userId],
+    );
     if (!found.rows[0]) {
-      await client.query('ROLLBACK');
-      return 'NOT_FOUND';
+      await client.query("ROLLBACK");
+      return "NOT_FOUND";
     }
-    const orders = await client.query('SELECT 1 FROM order_items WHERE seller_id = $1 LIMIT 1', [userId]);
+    const orders = await client.query(
+      "SELECT 1 FROM order_items WHERE seller_id = $1 LIMIT 1",
+      [userId],
+    );
     if (orders.rows[0]) {
-      await client.query('ROLLBACK');
-      return 'HAS_ORDERS';
+      await client.query("ROLLBACK");
+      return "HAS_ORDERS";
     }
-    await client.query('DELETE FROM products WHERE seller_id = $1', [userId]); // cart rows go with them
-    await client.query(`DELETE FROM users WHERE id = $1 AND role = 'SELLER'`, [userId]); // profile goes too
-    await client.query('COMMIT');
-    return 'OK';
+    await client.query("DELETE FROM products WHERE seller_id = $1", [userId]); // cart rows go with them
+    await client.query(`DELETE FROM users WHERE id = $1 AND role = 'SELLER'`, [
+      userId,
+    ]); // profile goes too
+    await client.query("COMMIT");
+    return "OK";
   } catch (err) {
-    await client.query('ROLLBACK');
+    await client.query("ROLLBACK");
     throw err;
   } finally {
     client.release();

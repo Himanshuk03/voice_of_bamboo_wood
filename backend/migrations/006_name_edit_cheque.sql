@@ -1,0 +1,5 @@
+ALTER TABLE users ADD COLUMN name_edit_count INT NOT NULL DEFAULT 0;
+
+ALTER TABLE seller_bank_accounts
+  ADD COLUMN cheque_file VARCHAR(100),
+  ADD COLUMN updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW();

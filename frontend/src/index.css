@@ -1048,3 +1048,8 @@ a {
 .bank-mini th { background: #eef5ee; padding: 5px 8px; text-align: left; border: 1px solid #ddd; }
 .bank-mini td { padding: 5px 8px; border: 1px solid #ddd; white-space: nowrap; }
 .bank-mini .center { text-align: center; }
+
+/* ---------- Module 6d-pre: bank cards, update button ---------- */
+.bank-card { border: 1px solid #e6e0d2; background: #fcfaf5; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.bank-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.update-btn { margin-top: 24px; padding: 13px; font-size: 1rem; }

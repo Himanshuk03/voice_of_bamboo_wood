@@ -52,3 +52,13 @@ exports.revealBank = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.cheque = async (req, res, next) => {
+  try {
+    const file = await adminService.chequePath(req.params.id, req.params.bankId);
+    res.set('Cache-Control', 'private, no-store');
+    res.sendFile(file, (err) => err && !res.headersSent && next(err));
+  } catch (err) {
+    next(err);
+  }
+};

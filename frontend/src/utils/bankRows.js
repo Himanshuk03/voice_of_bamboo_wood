@@ -1,0 +1,34 @@
+export const newRow = () => ({
+    key: `n${Date.now()}${Math.random().toString(36).slice(2, 7)}`,
+    id: null, ifsc: '', info: null, ifscMsg: '', checking: false,
+    holder_name: '', account_number: '', confirm: '', file: null,
+    hasCheque: false, last4: '', origIfsc: '', origHolder: '', error: '',
+});
+
+export const rowFromServer = (b) => ({
+    key: `b${b.id}`,
+    id: b.id, ifsc: b.ifsc, info: { bank_name: b.bank_name, branch_name: b.branch_name }, ifscMsg: '', checking: false,
+    holder_name: b.holder_name, account_number: '', confirm: '', file: null,
+    hasCheque: b.has_cheque, last4: b.account_last4, origIfsc: b.ifsc, origHolder: b.holder_name, error: '',
+});
+
+// Does this row need to be sent to the server?
+export const isDirty = (r) =>
+    !r.id || r.ifsc !== r.origIfsc || r.holder_name.trim() !== r.origHolder || !!r.account_number || !!r.file;
+
+// Returns a message for the first problem, or '' if all rows are fine
+export const checkRows = (rows) => {
+    for (let i = 0; i < rows.length; i += 1) {
+        const r = rows[i];
+        const n = `Bank account ${i + 1}`;
+        if (!r.info) return `${n}: enter a valid IFSC code and wait for "Verified".`;
+        if (r.holder_name.trim().length < 3) return `${n}: enter the Account Holder Name.`;
+        if (!r.id && !r.account_number) return `${n}: enter the account number.`;
+        if (r.account_number && (r.account_number.length < 9 || r.account_number.length > 18)) {
+            return `${n}: account number must be 9 to 18 digits.`;
+        }
+        if (r.account_number && r.account_number !== r.confirm) return `${n}: account numbers do not match.`;
+        if (!r.hasCheque && !r.file) return `${n}: upload the cancelled cheque image.`;
+    }
+    return '';
+};

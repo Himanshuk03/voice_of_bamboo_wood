@@ -5,21 +5,18 @@
 //   email: Joi.string().trim().email().max(150).allow('', null),
 // });
 
-
-
-
-const Joi = require('joi');
+const Joi = require("joi");
 
 const line = Joi.string().trim().min(3).max(200);
-const optionalLine = Joi.string().trim().max(200).allow('', null);
+const optionalLine = Joi.string().trim().max(200).allow("", null);
 const place = Joi.string().trim().min(2).max(100);
 const pincode = Joi.string()
   .pattern(/^[1-9][0-9]{5}$/)
-  .messages({ 'string.pattern.base': 'Enter a valid 6-digit pincode' });
-const country = Joi.string().valid('India');
+  .messages({ "string.pattern.base": "Enter a valid 6-digit pincode" });
+const country = Joi.string().valid("India");
 
 const perm = (schema) =>
-  Joi.when('perm_same_as_current', {
+  Joi.when("perm_same_as_current", {
     is: false,
     then: schema.required(),
     otherwise: Joi.any().strip(),
@@ -27,14 +24,24 @@ const perm = (schema) =>
 
 exports.profileSchema = Joi.object({
   shop_name: Joi.string().trim().min(2).max(150).required(),
+  name: Joi.string()
+    .trim()
+    .pattern(/^[A-Za-z][A-Za-z .]{1,99}$/)
+    .messages({
+      "string.pattern.base": "Name can have letters, spaces and dots only",
+    }),
   pan: Joi.string()
     .trim()
     .uppercase()
     .pattern(/^[A-Z]{5}[0-9]{4}[A-Z]$/)
-    .messages({ 'string.pattern.base': 'Enter a valid PAN number (example: ABCDE1234F)' }),
+    .messages({
+      "string.pattern.base": "Enter a valid PAN number (example: ABCDE1234F)",
+    }),
   aadhaar: Joi.string()
     .pattern(/^[2-9][0-9]{11}$/)
-    .messages({ 'string.pattern.base': 'Enter a valid 12-digit Aadhaar number' }),
+    .messages({
+      "string.pattern.base": "Enter a valid 12-digit Aadhaar number",
+    }),
 
   cur_line1: line.required(),
   cur_line2: optionalLine,
@@ -45,7 +52,11 @@ exports.profileSchema = Joi.object({
 
   perm_same_as_current: Joi.boolean().required(),
   perm_line1: perm(line),
-  perm_line2: Joi.when('perm_same_as_current', { is: false, then: optionalLine, otherwise: Joi.any().strip() }),
+  perm_line2: Joi.when("perm_same_as_current", {
+    is: false,
+    then: optionalLine,
+    otherwise: Joi.any().strip(),
+  }),
   perm_country: perm(country),
   perm_state: perm(place),
   perm_city: perm(place),

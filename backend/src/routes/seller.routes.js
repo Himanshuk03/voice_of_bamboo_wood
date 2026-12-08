@@ -36,7 +36,8 @@ const { uploadProductImage } = require('../middlewares/upload');
 const { lookupLimiter } = require('../middlewares/rateLimiter');
 const { profileSchema } = require('../validators/seller.validator');
 const { productSchema, stockSchema } = require('../validators/product.validator');
-const { bankSchema } = require('../validators/bank.validator');
+const { bankAddSchema, bankUpdateSchema } = require('../validators/bank.validator');
+const { uploadCheque } = require('../middlewares/uploadCheque');
 const sellerCtrl = require('../controllers/seller.controller');
 const productCtrl = require('../controllers/product.controller');
 const bankCtrl = require('../controllers/bank.controller');
@@ -51,7 +52,11 @@ router.put('/profile', ...anySeller, validate(profileSchema), sellerCtrl.savePro
 
 router.get('/ifsc/:code', ...anySeller, lookupLimiter, bankCtrl.lookup);
 router.get('/banks', ...anySeller, bankCtrl.list);
-router.post('/banks', ...anySeller, validate(bankSchema), bankCtrl.add);
+
+router.post('/banks', ...anySeller, ...uploadCheque, validate(bankAddSchema), bankCtrl.add);
+router.put('/banks/:id', ...anySeller, validateId, ...uploadCheque, validate(bankUpdateSchema), bankCtrl.update);
+router.get('/banks/:id/cheque', ...anySeller, validateId, bankCtrl.cheque);
+
 router.patch('/banks/:id/primary', ...anySeller, validateId, bankCtrl.setPrimary);
 router.delete('/banks/:id', ...anySeller, validateId, bankCtrl.remove);
 

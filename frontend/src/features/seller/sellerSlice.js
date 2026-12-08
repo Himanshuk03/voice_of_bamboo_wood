@@ -11,12 +11,7 @@ import {
 } from "./sellerThunks";
 import { logout, verifyOtp } from "../auth/authThunks";
 
-import {
-  fetchBanks,
-  addBank,
-  setPrimaryBank,
-  deleteBank,
-} from "./sellerThunks";
+import { fetchBanks, addBank, updateBank, setPrimaryBank, deleteBank } from './sellerThunks';
 
 const initialState = {
   application: null,
@@ -33,8 +28,9 @@ const replaceProduct = (state, action) => {
 };
 
 const setBanks = (state, action) => {
-  state.banks = action.payload;
-  if (state.application) state.application.bank_count = action.payload.length;
+  const banks = action.payload.banks;
+  state.banks = banks;
+  if (state.application) state.application.bank_count = banks.filter((b) => b.has_cheque).length;
 };
 
 const sellerSlice = createSlice({
@@ -75,6 +71,7 @@ const sellerSlice = createSlice({
       .addCase(updateStock.fulfilled, replaceProduct)
       .addCase(fetchBanks.fulfilled, setBanks)
       .addCase(addBank.fulfilled, setBanks)
+      .addCase(updateBank.fulfilled, setBanks)
       .addCase(setPrimaryBank.fulfilled, setBanks)
       .addCase(deleteBank.fulfilled, setBanks)
       .addCase(deleteProduct.fulfilled, (state, action) => {

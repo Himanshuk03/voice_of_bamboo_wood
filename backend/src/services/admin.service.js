@@ -19,7 +19,7 @@ exports.listApprovals = () => repo.listApprovals();
 
 exports.setSellerStatus = async (userId, status) => {
   const row = await repo.setSellerStatus(userId, status);
-    if (!row) throw new AppError('Seller not found, or the seller has not completed the profile (KYC) and added a bank account yet', 400);
+  if (!row) throw new AppError('Seller not found, or KYC / a primary bank account with a cheque image is still missing', 400);
   return row;
 };
 
@@ -38,3 +38,5 @@ exports.deleteSeller = async (id) => {
 };
 
 exports.revealBank = (adminId, sellerId, bankId) => bankService.reveal(adminId, sellerId, bankId);
+
+exports.chequePath = (sellerId, bankId) => bankService.chequePath(sellerId, bankId);

@@ -20,4 +20,6 @@ router.delete('/sellers/:id', validate.validateId, ctrl.deleteSeller);
 
 router.post('/sellers/:id/banks/:bankId/reveal', validate.validateId, ctrl.revealBank);
 
+router.get('/sellers/:id/banks/:bankId/cheque', validate.validateId, ctrl.cheque);
+
 module.exports = router;

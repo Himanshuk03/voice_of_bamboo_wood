@@ -24,6 +24,12 @@ exports.saveProfile = async (userId, body) => {
   const existing = await repo.getProfile(userId);
   if (!existing) throw new AppError('Seller profile not found', 404);
 
+  const newName = body.name ? body.name.trim() : '';
+  const nameChanged = newName && newName !== existing.name;
+  if (nameChanged && existing.name_edit_count >= 1) {
+    throw new AppError('You already edited your name one time. Maximum edit allowed is 1 time.', 400);
+  }
+
   const cur = {
     line1: body.cur_line1,
     line2: body.cur_line2 || null,
@@ -82,6 +88,10 @@ exports.saveProfile = async (userId, body) => {
       }
     }
     throw err;
+  }
+
+  if (nameChanged && !(await repo.updateName(userId, newName))) {
+    throw new AppError('You already edited your name one time. Maximum edit allowed is 1 time.', 400);
   }
 
   return repo.getProfile(userId);

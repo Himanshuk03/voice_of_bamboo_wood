@@ -184,8 +184,8 @@ export default function SellerProducts() {
 
       {!approved && status === 'BLOCKED' && (
         <p className="msg msg-error">
-          Your seller account is on HOLD. You can see your existing products, but you cannot add or change products
-          until the admin approves you again. Please contact support through Get Help.
+          Your seller account is on HOLD. You cannot add or change products
+          until the admin approves you. Please contact support through Get Help.
         </p>
       )}
       {!approved && status !== 'BLOCKED' && (

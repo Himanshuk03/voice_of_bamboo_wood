@@ -72,6 +72,12 @@ const removeFile = (name) => {
   if (name) fs.unlink(path.join(CHEQUE_DIR, path.basename(name)), () => { });
 };
 
+const sameBankError = (bankName) =>
+  new AppError(
+    `You already have a ${bankName} account. Only one account per bank is allowed. Please use a different bank, or edit the existing account.`,
+    400
+  );
+
 exports.lookup = async (code) => {
   const ifsc = String(code).toUpperCase();
   if (!IFSC_RE.test(ifsc)) throw new AppError('Enter a valid 11-character IFSC code', 400);
@@ -84,6 +90,9 @@ exports.add = async (sellerId, sellerName, body, file) => {
   if (!file) throw new AppError('Please upload the cancelled cheque image', 400);
   if (!namesMatch(sellerName, body.holder_name)) throw new AppError(NAME_MISMATCH, 400);
   checkAccountNumber(body.ifsc, body.account_number);
+
+  const same = await repo.findSameBank(sellerId, body.ifsc.slice(0, 4), null);
+  if (same) throw sameBankError(same.bank_name);
 
   const info = await lookupIfsc(body.ifsc); // bank and branch come from the directory, not the browser
   const result = await repo.add({
@@ -99,6 +108,7 @@ exports.add = async (sellerId, sellerName, body, file) => {
   });
   if (result.status === 'MAX') throw new AppError('You can add a maximum of 3 bank accounts.', 400);
   if (result.status === 'DUPLICATE') throw new AppError('This bank account is already registered.', 409);
+  if (result.status === 'SAME_BANK') throw sameBankError(info.bank_name);
   return { banks: await repo.list(sellerId), id: result.id };
 };
 
@@ -113,6 +123,9 @@ exports.update = async (sellerId, sellerName, id, body, file) => {
   const number = body.account_number || decrypt(current.account_encrypted);
   checkAccountNumber(body.ifsc, number);
 
+  const same = await repo.findSameBank(sellerId, body.ifsc.slice(0, 4), id);
+  if (same) throw sameBankError(same.bank_name);
+
   const info = await lookupIfsc(body.ifsc);
   const result = await repo.update(id, sellerId, {
     holderName: body.holder_name,
@@ -126,6 +139,7 @@ exports.update = async (sellerId, sellerName, id, body, file) => {
   });
   if (result.status === 'NOT_FOUND') throw new AppError('Bank account not found', 404);
   if (result.status === 'DUPLICATE') throw new AppError('This bank account is already registered.', 409);
+  if (result.status === 'SAME_BANK') throw sameBankError(info.bank_name);
   removeFile(result.oldFile);
   return { banks: await repo.list(sellerId) };
 };

@@ -155,15 +155,16 @@ exports.add = async (d) => {
     const primary = count.rows[0].n === 0; // the first account is primary automatically
     const ins = await client.query(
       `INSERT INTO seller_bank_accounts
-         (seller_id, holder_name, bank_name, branch_name, ifsc, account_encrypted, account_last4, account_hash, is_primary, cheque_file)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [d.sellerId, d.holderName, d.bankName, d.branchName, d.ifsc, d.encrypted, d.last4, d.hash, primary, d.chequeFile]
+         (seller_id, holder_name, bank_name, branch_name, ifsc, account_encrypted, account_last4, account_hash, is_primary, cheque_file, bank_code)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+      [d.sellerId, d.holderName, d.bankName, d.branchName, d.ifsc, d.encrypted, d.last4, d.hash, primary, d.chequeFile, d.ifsc.slice(0, 4)]
     );
     await client.query('COMMIT');
     return { status: 'OK', id: ins.rows[0].id };
   } catch (err) {
     await client.query('ROLLBACK');
     if (err.code === '23505' && String(err.constraint).includes('account_hash')) return { status: 'DUPLICATE' };
+    if (err.code === '23505' && String(err.constraint).includes('one_bank_per_seller')) return { status: 'SAME_BANK' };
     throw err;
   } finally {
     client.release();
@@ -187,15 +188,16 @@ exports.update = async (id, sellerId, d) => {
       `UPDATE seller_bank_accounts
           SET holder_name = $3, bank_name = $4, branch_name = $5, ifsc = $6,
               account_encrypted = $7, account_last4 = $8, account_hash = $9,
-              cheque_file = COALESCE($10, cheque_file), updated_at = NOW()
+              cheque_file = COALESCE($10, cheque_file), bank_code = $11, updated_at = NOW()
         WHERE id = $1 AND seller_id = $2`,
-      [id, sellerId, d.holderName, d.bankName, d.branchName, d.ifsc, d.encrypted, d.last4, d.hash, d.chequeFile]
+      [id, sellerId, d.holderName, d.bankName, d.branchName, d.ifsc, d.encrypted, d.last4, d.hash, d.chequeFile, d.ifsc.slice(0, 4)]
     );
     await client.query('COMMIT');
     return { status: 'OK', oldFile: d.chequeFile ? old.rows[0].cheque_file : null };
   } catch (err) {
     await client.query('ROLLBACK');
     if (err.code === '23505' && String(err.constraint).includes('account_hash')) return { status: 'DUPLICATE' };
+    if (err.code === '23505' && String(err.constraint).includes('one_bank_per_seller')) return { status: 'SAME_BANK' };
     throw err;
   } finally {
     client.release();
@@ -273,3 +275,14 @@ exports.logReveal = (adminId, sellerId, bankId) =>
     sellerId,
     bankId,
   ]);
+
+// Does this seller already have an account of the same bank? (excludeId = the account being edited)
+exports.findSameBank = async (sellerId, code, excludeId) => {
+  const { rows } = await pool.query(
+    `SELECT bank_name FROM seller_bank_accounts
+      WHERE seller_id = $1 AND bank_code = $2 AND ($3::bigint IS NULL OR id <> $3::bigint)
+      LIMIT 1`,
+    [sellerId, code, excludeId || null]
+  );
+  return rows[0];
+};

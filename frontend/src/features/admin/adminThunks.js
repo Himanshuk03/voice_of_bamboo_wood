@@ -1,7 +1,8 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
   listSellersApi, listApprovalsApi, listCandidatesApi, listDemosApi,
-  listProductsApi, listOrdersApi, setSellerStatusApi, setDemoStatusApi, deleteSellerApi, revealBankApi
+  listProductsApi, listOrdersApi, setSellerStatusApi, setDemoStatusApi, deleteSellerApi, revealBankApi,
+  listProductApprovalsApi, setProductStatusApi
 } from './adminService';
 import { getError } from '../../utils/getError';
 
@@ -62,6 +63,20 @@ export const revealBank = createAsyncThunk(
   async ({ sellerId, bankId }, { rejectWithValue }) => {
     try {
       return (await revealBankApi(sellerId, bankId)).data.data;
+    } catch (err) {
+      return rejectWithValue(getError(err));
+    }
+  }
+);
+
+export const fetchProductApprovals = makeList('productApprovals', listProductApprovalsApi);
+
+export const setProductStatus = createAsyncThunk(
+  'admin/setProductStatus',
+  async ({ id, status }, { rejectWithValue }) => {
+    try {
+      await setProductStatusApi(id, status);
+      return { id, status };
     } catch (err) {
       return rejectWithValue(getError(err));
     }

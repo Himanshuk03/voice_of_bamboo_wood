@@ -62,3 +62,22 @@ exports.cheque = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.listProductApprovals = handler(adminService.listProductApprovals);
+
+exports.setProductStatus = async (req, res, next) => {
+  try {
+    await adminService.setProductStatus(req.params.id, req.body.status);
+    success(res, { id: req.params.id, status: req.body.status }, 'Product status updated');
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getProduct = async (req, res, next) => {
+  try {
+    success(res, await adminService.getProduct(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+};

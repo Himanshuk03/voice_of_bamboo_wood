@@ -22,4 +22,9 @@ router.post('/sellers/:id/banks/:bankId/reveal', validate.validateId, ctrl.revea
 
 router.get('/sellers/:id/banks/:bankId/cheque', validate.validateId, ctrl.cheque);
 
+router.get('/product-approvals', ctrl.listProductApprovals);
+router.patch('/products/:id/status', validate.validateId, validate(sellerStatusSchema), ctrl.setProductStatus);
+
+router.get('/products/:id', validate.validateId, ctrl.getProduct);
+
 module.exports = router;

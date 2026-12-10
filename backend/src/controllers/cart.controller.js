@@ -36,3 +36,12 @@ exports.remove = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.updateOptions = async (req, res, next) => {
+  try {
+    const items = await cartService.updateOptions(req.user.id, req.params.id, req.body);
+    success(res, { items }, 'Flute options saved');
+  } catch (err) {
+    next(err);
+  }
+};

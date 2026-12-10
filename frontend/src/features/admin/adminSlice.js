@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import {
   fetchSellers, fetchApprovals, fetchCandidates, fetchDemos,
   fetchAdminProducts, fetchAdminOrders, setSellerStatus, setDemoStatus, deleteSeller,
+  fetchProductApprovals, setProductStatus
 } from './adminThunks';
 import { logout } from '../auth/authThunks';
 
@@ -14,6 +15,7 @@ const initialState = {
   demos: blank(),
   products: blank(),
   orders: blank(),
+  productApprovals: blank(),
 };
 
 const lists = [
@@ -23,6 +25,7 @@ const lists = [
   [fetchDemos, 'demos'],
   [fetchAdminProducts, 'products'],
   [fetchAdminOrders, 'orders'],
+  [fetchProductApprovals, 'productApprovals'],
 ];
 
 const adminSlice = createSlice({
@@ -63,6 +66,12 @@ const adminSlice = createSlice({
           const before = state[key].rows.length;
           state[key].rows = state[key].rows.filter((r) => r.id !== action.payload);
           if (state[key].rows.length < before) state[key].total -= 1;
+        });
+      })
+      .addCase(setProductStatus.fulfilled, (state, action) => {
+        ['products', 'productApprovals'].forEach((key) => {
+          const row = state[key].rows.find((r) => r.id === action.payload.id);
+          if (row) row.approval_status = action.payload.status;
         });
       })
       .addCase(logout.fulfilled, () => initialState);

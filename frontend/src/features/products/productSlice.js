@@ -1,7 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { fetchProducts } from './productThunks';
+import { fetchProducts, fetchProductDetail } from './productThunks';
 
-const initialState = { items: [], loading: false, error: null };
+const initialState = {
+  items: [],
+  loading: false,
+  error: null,
+  detail: { item: null, loading: false, error: null },
+};
 
 const productSlice = createSlice({
   name: 'products',
@@ -19,6 +24,15 @@ const productSlice = createSlice({
       .addCase(fetchProducts.rejected, (state, action) => {
         state.loading = false;
         if (!action.meta.arg?.silent) state.error = action.payload;
+      })
+      .addCase(fetchProductDetail.pending, (state) => {
+        state.detail = { item: null, loading: true, error: null };
+      })
+      .addCase(fetchProductDetail.fulfilled, (state, action) => {
+        state.detail = { item: action.payload, loading: false, error: null };
+      })
+      .addCase(fetchProductDetail.rejected, (state, action) => {
+        state.detail = { item: null, loading: false, error: action.payload };
       });
   },
 });

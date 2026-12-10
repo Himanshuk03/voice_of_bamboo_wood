@@ -1,4 +1,5 @@
 const pool = require("../config/db");
+const { IMAGES_SQL } = require('./product.repository');
 
 const SORTS = {
   sellers: {
@@ -95,15 +96,16 @@ exports.listDemos = async (pg) => {
 
 exports.listProducts = async (pg) => {
   const { rows } = await pool.query(
-    `SELECT p.id, p.name, p.type, p.price, p.mrp, p.stock, p.image_url, p.created_at,
-            sp.shop_name, COUNT(*) OVER()::int AS total_count
+    `SELECT p.id, p.name, p.type, p.price, p.mrp, p.stock, p.image_url, p.model_url, p.created_at,
+            p.flute_types, p.approval_status,
+            sp.shop_name, ${IMAGES_SQL}, COUNT(*) OVER()::int AS total_count
        FROM products p
        JOIN seller_profiles sp ON sp.user_id = p.seller_id
       WHERE p.is_active = TRUE
         AND (p.name ILIKE $1 OR sp.shop_name ILIKE $1 OR p.type ILIKE $1)
       ORDER BY ${pg.orderBy}, p.id DESC
       LIMIT $2 OFFSET $3`,
-    [like(pg), pg.limit, pg.offset],
+    [like(pg), pg.limit, pg.offset]
   );
   return result(rows);
 };
@@ -205,4 +207,27 @@ exports.deleteSeller = async (userId) => {
   } finally {
     client.release();
   }
+};
+
+exports.listProductApprovals = async () => {
+  const { rows } = await pool.query(
+    `SELECT p.id, p.name, p.type, p.price, p.mrp, p.stock, p.image_url, p.model_url, p.created_at, p.updated_at,
+            p.flute_types, p.approval_status,
+            sp.shop_name, u.name AS seller_name, u.mobile AS seller_mobile, ${IMAGES_SQL}
+       FROM products p
+       JOIN seller_profiles sp ON sp.user_id = p.seller_id
+       JOIN users u ON u.id = p.seller_id
+      WHERE p.is_active = TRUE
+      ORDER BY p.updated_at DESC
+      LIMIT 300`
+  );
+  return { rows, total: rows.length };
+};
+
+exports.setProductStatus = async (id, status) => {
+  const { rows } = await pool.query(
+    'UPDATE products SET approval_status = $2 WHERE id = $1 AND is_active = TRUE RETURNING id',
+    [id, status]
+  );
+  return rows[0];
 };

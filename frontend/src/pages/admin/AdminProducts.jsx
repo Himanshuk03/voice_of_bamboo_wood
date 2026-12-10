@@ -1,10 +1,13 @@
-import AdminTable from '../../components/admin/AdminTable';
 import ListToolbar from '../../components/admin/ListToolbar';
 import Pager from '../../components/admin/Pager';
 import PriceTag from '../../components/PriceTag';
+import ProductCarousel from '../../components/ProductCarousel';
+import ProductSpecs from '../../components/ProductSpecs';
 import useAdminList from '../../utils/useAdminList';
 import { fetchAdminProducts } from '../../features/admin/adminThunks';
-import { imageUrl } from '../../utils/imageUrl';
+import { STATUS_LABEL, STATUS_CLASS } from '../../utils/format';
+
+import { useNavigate } from 'react-router-dom';
 
 const SORT_OPTIONS = [
   { value: 'date:desc', label: 'Newest first' },
@@ -18,6 +21,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function AdminProducts() {
+    const navigate = useNavigate();
   const list = useAdminList(fetchAdminProducts, 'products', { sort: 'date', dir: 'desc', limit: 10 });
   const { rows, total, loading, error, params, update } = list;
 
@@ -50,10 +54,18 @@ export default function AdminProducts() {
       <div className="admin-product-grid">
         {rows.map((p) => (
           <div className={`product-card ${p.stock < 1 ? 'card-out' : ''}`} key={p.id}>
-            {p.image_url ? <img src={imageUrl(p.image_url)} alt={p.name} loading="lazy" /> : <div className="no-image">No image</div>}
-            <div className="product-body">
+            <ProductCarousel product={p} />
+                        <div
+              className="product-body card-click"
+              role="link"
+              tabIndex={0}
+              onClick={() => navigate(`/product/${p.id}`)}
+              onKeyDown={(e) => e.key === 'Enter' && navigate(`/product/${p.id}`)}
+            >
               <h4>{p.name}</h4>
               <small>{p.type} flute · {p.shop_name}</small>
+              <span className={`badge ${STATUS_CLASS[p.approval_status]}`}>Product: {STATUS_LABEL[p.approval_status]}</span>
+              <ProductSpecs product={p} />
               <PriceTag price={p.price} mrp={p.mrp} />
               {p.stock < 1 ? (
                 <span className="badge badge-red">Out of Stock</span>

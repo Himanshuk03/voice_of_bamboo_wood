@@ -1,15 +1,10 @@
-const fs = require('fs');
 const productService = require('../services/product.service');
 const { success } = require('../utils/response');
-
-const cleanup = (req) => {
-  if (req.file) fs.unlink(req.file.path, () => {});
-};
+const { discardUploads } = require('../middlewares/upload');
 
 exports.listMine = async (req, res, next) => {
   try {
-    const products = await productService.listMine(req.user.id);
-    success(res, { products });
+    success(res, { products: await productService.listMine(req.user.id) });
   } catch (err) {
     next(err);
   }
@@ -17,20 +12,20 @@ exports.listMine = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const product = await productService.create(req.user.id, req.body, req.file);
-    success(res, { product }, 'Product added', 201);
+    const product = await productService.create(req.user.id, req.body, req.files);
+    success(res, { product }, 'Product added. It will be visible to buyers after admin approval.', 201);
   } catch (err) {
-    cleanup(req);
+    discardUploads(req);
     next(err);
   }
 };
 
 exports.update = async (req, res, next) => {
   try {
-    const product = await productService.update(req.params.id, req.user.id, req.body, req.file);
+    const product = await productService.update(req.params.id, req.user.id, req.body, req.files);
     success(res, { product }, 'Product updated');
   } catch (err) {
-    cleanup(req);
+    discardUploads(req);
     next(err);
   }
 };
@@ -58,6 +53,16 @@ exports.listPublic = async (req, res, next) => {
     const products = await productService.listPublic();
     res.set('Cache-Control', 'no-store');
     success(res, { products });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.getPublic = async (req, res, next) => {
+  try {
+    const product = await productService.getPublic(req.params.id);
+    res.set('Cache-Control', 'no-store');
+    success(res, { product });
   } catch (err) {
     next(err);
   }

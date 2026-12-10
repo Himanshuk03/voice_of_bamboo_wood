@@ -12,3 +12,6 @@ export const setDemoStatusApi = (id, status) => api.patch(`/admin/demos/${id}/st
 export const deleteSellerApi = (id) => api.delete(`/admin/sellers/${id}`);
 
 export const revealBankApi = (sellerId, bankId) => api.post(`/admin/sellers/${sellerId}/banks/${bankId}/reveal`);
+
+export const listProductApprovalsApi = () => api.get('/admin/product-approvals');
+export const setProductStatusApi = (id, status) => api.patch(`/admin/products/${id}/status`, { status });

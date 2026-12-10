@@ -1,22 +1,13 @@
-// const AppError = require('../utils/AppError');
-
-// module.exports = (schema) => (req, res, next) => {
-//   const { error, value } = schema.validate(req.body || {}, {
-//     abortEarly: false,
-//     stripUnknown: true,
-//   });
-//   if (error) {
-//     return next(new AppError(error.details.map((d) => d.message).join(', '), 400));
-//   }
-//   req.body = value;
-//   next();
-// };
-
-
-
-
 const fs = require('fs');
 const AppError = require('../utils/AppError');
+
+// Remove uploaded files when the data is invalid
+const discard = (req) => {
+  const list = [];
+  if (req.file) list.push(req.file);
+  if (req.files) Object.values(req.files).forEach((arr) => list.push(...arr));
+  list.forEach((f) => fs.unlink(f.path, () => { }));
+};
 
 const validate = (schema) => (req, res, next) => {
   const { error, value } = schema.validate(req.body, {
@@ -24,7 +15,7 @@ const validate = (schema) => (req, res, next) => {
     stripUnknown: true,
   });
   if (error) {
-    if (req.file) fs.unlink(req.file.path, () => {});
+    discard(req);
     return next(new AppError(error.details.map((d) => d.message).join(', '), 400));
   }
   req.body = value;

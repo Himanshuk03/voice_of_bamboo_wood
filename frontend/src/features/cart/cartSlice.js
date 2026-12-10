@@ -4,6 +4,7 @@ import {
   addToCart,
   updateCartItem,
   removeCartItem,
+  updateCartOptions,
 } from './cartThunks';
 import { logout, verifyOtp } from '../auth/authThunks';
 
@@ -30,6 +31,7 @@ const cartSlice = createSlice({
       })
       .addCase(addToCart.fulfilled, setItems)
       .addCase(updateCartItem.fulfilled, setItems)
+      .addCase(updateCartOptions.fulfilled, setItems)
       .addCase(removeCartItem.fulfilled, setItems)
       .addCase(logout.fulfilled, () => initialState)
       .addCase(verifyOtp.fulfilled, () => initialState);

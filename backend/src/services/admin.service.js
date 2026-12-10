@@ -4,6 +4,8 @@ const repo = require('../repositories/admin.repository');
 
 const bankService = require('./bank.service');
 
+const productRepo = require('../repositories/product.repository');
+
 const paged = async (fn, sorts, defaultSort, query, size) => {
   const pg = parsePaging(query, sorts, defaultSort, size);
   const data = await fn(pg);
@@ -40,3 +42,17 @@ exports.deleteSeller = async (id) => {
 exports.revealBank = (adminId, sellerId, bankId) => bankService.reveal(adminId, sellerId, bankId);
 
 exports.chequePath = (sellerId, bankId) => bankService.chequePath(sellerId, bankId);
+
+exports.listProductApprovals = () => repo.listProductApprovals();
+
+exports.setProductStatus = async (id, status) => {
+  const row = await repo.setProductStatus(id, status);
+  if (!row) throw new AppError('Product not found', 404);
+  return row;
+};
+
+exports.getProduct = async (id) => {
+  const product = await productRepo.getDetail(id, false); // admin can see any active product
+  if (!product) throw new AppError('This flute is not available.', 404);
+  return { product };
+};

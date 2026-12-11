@@ -18,6 +18,10 @@ const { encrypt, hashValue } = require('../utils/encryption');
 const { isValidAadhaar } = require('../utils/verhoeff');
 const { isValidLocation } = require('../utils/locations');
 
+const fs = require('fs');
+const path = require('path');
+const { PROOF_DIR } = require('../middlewares/uploadProof');
+
 exports.getApplication = async (userId) => (await repo.getProfile(userId)) || null;
 
 exports.saveProfile = async (userId, body) => {
@@ -58,7 +62,7 @@ exports.saveProfile = async (userId, body) => {
   }
 
   // PAN and Aadhaar can be saved only once. After that the stored values are kept.
-  const data = { shop_name: body.shop_name, cur, perm, same };
+    const data = { shop_name: body.shop_name, cur, perm, same, shipFrom: body.ship_from };
 
   if (!existing.has_pan) {
     if (!body.pan) throw new AppError('PAN number is required', 400);
@@ -95,4 +99,42 @@ exports.saveProfile = async (userId, body) => {
   }
 
   return repo.getProfile(userId);
+};
+
+const removeProofFiles = (files) =>
+  files.forEach((f) => fs.unlink(path.join(PROOF_DIR, path.basename(f)), () => {}));
+
+const parseKeep = (raw) => {
+  let list;
+  try {
+    list = JSON.parse(raw || '[]');
+  } catch {
+    list = null;
+  }
+  if (!Array.isArray(list) || !list.every((n) => Number.isInteger(n) && n > 0)) {
+    throw new AppError('Invalid image list', 400);
+  }
+  return list;
+};
+
+exports.saveProof = async (userId, body, files) => {
+  const result = await repo.saveProofs(userId, {
+    type: body.type,
+    other: body.type === 'OTHER' ? body.other : null,
+    keepIds: parseKeep(body.keep_ids),
+    newFiles: (files || []).map((f) => f.filename),
+  });
+  if (result.status === 'NOT_FOUND') throw new AppError('Seller profile not found', 404);
+  if (result.status === 'TOO_MANY') throw new AppError('You can upload a maximum of 3 address proof images.', 400);
+  if (result.status === 'NO_FILE') throw new AppError('Please upload at least 1 address proof image.', 400);
+  removeProofFiles(result.removed); // old files are removed only after the save succeeded
+  return repo.getProfile(userId);
+};
+
+// Full path of an address-proof image (seller: own image, admin: any seller's)
+exports.proofPath = async (sellerId, fileId) => {
+  if (!/^\d+$/.test(String(fileId))) throw new AppError('Invalid id', 400);
+  const file = await repo.getProofFile(fileId, sellerId);
+  if (!file) throw new AppError('Image not found', 404);
+  return path.join(PROOF_DIR, path.basename(file));
 };

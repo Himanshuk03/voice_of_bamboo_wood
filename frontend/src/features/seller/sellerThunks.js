@@ -6,7 +6,7 @@ import {
 import { getError } from '../../utils/getError';
 
 import {
-  listBanksApi, addBankApi, updateBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi,
+  listBanksApi, addBankApi, updateBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi, saveAddressProofApi
 } from './sellerService';
 
 const run = (fn) => async (arg, { rejectWithValue }) => {
@@ -70,3 +70,8 @@ export const updateBank = createAsyncThunk(
 export const setPrimaryBank = createAsyncThunk('seller/setPrimaryBank', run(async (id) => (await setPrimaryBankApi(id)).data.data));
 export const deleteBank = createAsyncThunk('seller/deleteBank', run(async (id) => (await deleteBankApi(id)).data.data));
 export const lookupIfsc = createAsyncThunk('seller/lookupIfsc', run(async (code) => (await lookupIfscApi(code)).data.data.bank));
+
+export const saveAddressProof = createAsyncThunk(
+  'seller/saveAddressProof',
+  run(async (formData) => (await saveAddressProofApi(formData)).data.data.application)
+);

@@ -1118,3 +1118,10 @@ a {
 .opt-text { color: #444; }
 .opt-btn { align-self: flex-start; font-size: 0.85rem; }
 .opt-editor { width: 100%; background: #fcfaf5; border: 1px solid #e6e0d2; border-radius: 10px; padding: 10px; }
+
+/* ---------- address proof, shipping from ---------- */
+.proof-section { margin-top: 8px; }
+.proof-saved { display: flex; align-items: center; gap: 10px; background: #eef5ee; border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; }
+.proof-cell { display: flex; flex-direction: column; gap: 2px; min-width: 160px; font-size: 0.85rem; }
+.proof-cell .link-btn { margin-right: 10px; }
+.ship-from label { align-items: flex-start; }

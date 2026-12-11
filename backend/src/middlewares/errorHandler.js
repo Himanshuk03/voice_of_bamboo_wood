@@ -8,7 +8,7 @@ module.exports = (err, req, res, next) => {
       err.code === "LIMIT_FILE_SIZE"
         ? "File is too large (images max 2 MB, 3D model max 10 MB)"
         : err.code === "LIMIT_UNEXPECTED_FILE"
-          ? "Too many files (maximum 5 images and 1 3D model)"
+                  ? 'Too many files. Please check the maximum allowed for this upload.'
           : "Invalid file upload";
   }
   if (status >= 500 && process.env.NODE_ENV === "production") {

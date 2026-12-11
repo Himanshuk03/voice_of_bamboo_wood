@@ -11,7 +11,7 @@ import {
 } from "./sellerThunks";
 import { logout, verifyOtp } from "../auth/authThunks";
 
-import { fetchBanks, addBank, updateBank, setPrimaryBank, deleteBank } from './sellerThunks';
+import { fetchBanks, addBank, updateBank, setPrimaryBank, deleteBank, saveAddressProof } from './sellerThunks';
 
 const initialState = {
   application: null,
@@ -51,6 +51,9 @@ const sellerSlice = createSlice({
       .addCase(saveSellerProfile.fulfilled, (state, action) => {
         state.application = action.payload;
         state.applicationLoaded = true;
+      })
+      .addCase(saveAddressProof.fulfilled, (state, action) => {
+        state.application = action.payload;
       })
       .addCase(fetchMyProducts.pending, (state) => {
         state.loading = true;

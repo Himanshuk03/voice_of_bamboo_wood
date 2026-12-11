@@ -81,3 +81,13 @@ exports.getProduct = async (req, res, next) => {
     next(err);
   }
 };
+
+exports.proofFile = async (req, res, next) => {
+  try {
+    const file = await adminService.proofPath(req.params.id, req.params.fileId);
+    res.set('Cache-Control', 'private, no-store');
+    res.sendFile(file, (err) => err && !res.headersSent && next(err));
+  } catch (err) {
+    next(err);
+  }
+};

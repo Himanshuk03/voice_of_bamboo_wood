@@ -5,7 +5,8 @@ const sellerApproved = require('../middlewares/sellerApproved');
 const validate = require('../middlewares/validate');
 const { uploadProductMedia } = require('../middlewares/upload');
 const { lookupLimiter } = require('../middlewares/rateLimiter');
-const { profileSchema } = require('../validators/seller.validator');
+const { profileSchema, proofSchema } = require('../validators/seller.validator');
+const { uploadProof } = require("../middlewares/uploadProof");
 const { productSchema, stockSchema } = require('../validators/product.validator');
 const { bankAddSchema, bankUpdateSchema } = require('../validators/bank.validator');
 const { uploadCheque } = require('../middlewares/uploadCheque');
@@ -20,6 +21,9 @@ const sellerOnly = [authenticate, allowRoles('SELLER'), sellerApproved];
 // Profile, KYC and bank accounts (any seller, even before approval)
 router.get('/application', ...anySeller, sellerCtrl.getApplication);
 router.put('/profile', ...anySeller, validate(profileSchema), sellerCtrl.saveProfile);
+
+router.put('/address-proof', ...anySeller, ...uploadProof, validate(proofSchema), sellerCtrl.saveProof);
+router.get('/address-proof/:id/file', ...anySeller, validateId, sellerCtrl.proofFile);
 
 router.get('/ifsc/:code', ...anySeller, lookupLimiter, bankCtrl.lookup);
 router.get('/banks', ...anySeller, bankCtrl.list);

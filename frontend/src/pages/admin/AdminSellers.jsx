@@ -6,6 +6,8 @@ import { fetchSellers, setSellerStatus, deleteSeller } from '../../features/admi
 import { fmtDate, STATUS_LABEL, STATUS_CLASS } from '../../utils/format';
 import BankMiniTable from '../../components/admin/BankMiniTable';
 
+import ProofCell from '../../components/admin/ProofCell';
+
 export default function AdminSellers() {
   const dispatch = useDispatch();
   const list = useAdminList(fetchSellers, 'sellers', { sort: 'date', dir: 'desc' });
@@ -49,6 +51,13 @@ export default function AdminSellers() {
       ),
     },
     { label: 'Bank Details', render: (r) => <BankMiniTable seller={r} /> },
+
+        { label: 'Address Proof', render: (r) => <ProofCell seller={r} /> },
+    {
+      label: 'Ships From',
+      render: (r) => (r.ship_from === 'CURRENT' ? 'Current address' : r.ship_from === 'PERMANENT' ? 'Permanent address' : '-'),
+    },
+
     { label: 'Products', render: (r) => r.product_count },
     { label: 'Registered', sort: 'date', render: (r) => fmtDate(r.created_at) },
     {
@@ -63,8 +72,8 @@ export default function AdminSellers() {
           {r.approval_status !== 'APPROVED' && (
             <button
               className="btn btn-primary btn-sm"
-              disabled={!r.profile_completed || !r.bank_count}
-              title={r.profile_completed && r.bank_count ? '' : 'Seller must complete KYC and add a bank account first'}
+                            disabled={!r.profile_completed || !r.bank_count || !r.proof_count}
+              title={r.profile_completed && r.bank_count && r.proof_count ? '' : 'Seller must complete KYC, add an address proof and a bank account first'}
               onClick={() => change(r, 'APPROVED')}
             >
               Approve

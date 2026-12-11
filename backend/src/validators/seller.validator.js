@@ -51,6 +51,10 @@ exports.profileSchema = Joi.object({
   cur_pincode: pincode.required(),
 
   perm_same_as_current: Joi.boolean().required(),
+    ship_from: Joi.string().valid('CURRENT', 'PERMANENT').required().messages({
+    'any.required': 'Please select Shipping From (where your products will be picked up)',
+    'any.only': 'Please select Shipping From (where your products will be picked up)',
+  }),
   perm_line1: perm(line),
   perm_line2: Joi.when("perm_same_as_current", {
     is: false,
@@ -61,4 +65,21 @@ exports.profileSchema = Joi.object({
   perm_state: perm(place),
   perm_city: perm(place),
   perm_pincode: perm(pincode),
+});
+
+const PROOF_TYPES = [
+  'AADHAAR', 'VOTER_ID', 'DRIVING_LICENCE', 'PASSPORT', 'RATION_CARD',
+  'UTILITY_BILL', 'BANK_STATEMENT', 'RENT_AGREEMENT', 'OTHER',
+];
+
+exports.proofSchema = Joi.object({
+  type: Joi.string().valid(...PROOF_TYPES).required()
+    .messages({ 'any.required': 'Select the address proof document type', 'any.only': 'Select the address proof document type' }),
+  other: Joi.when('type', {
+    is: 'OTHER',
+    then: Joi.string().trim().min(3).max(100).required()
+      .messages({ 'any.required': 'Please write the document type', 'string.empty': 'Please write the document type', 'string.min': 'Please write the document type' }),
+    otherwise: Joi.any().strip(),
+  }),
+  keep_ids: Joi.string().allow('').default('[]'), // saved images to keep, like "[3,5]"
 });

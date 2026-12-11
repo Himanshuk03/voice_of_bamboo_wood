@@ -5,8 +5,11 @@ const AppError = require('../utils/AppError');
 const discard = (req) => {
   const list = [];
   if (req.file) list.push(req.file);
-  if (req.files) Object.values(req.files).forEach((arr) => list.push(...arr));
-  list.forEach((f) => fs.unlink(f.path, () => { }));
+  if (req.files) {
+    const files = Array.isArray(req.files) ? req.files : Object.values(req.files).flat();
+    list.push(...files);
+  }
+  list.forEach((f) => fs.unlink(f.path, () => {}));
 };
 
 const validate = (schema) => (req, res, next) => {

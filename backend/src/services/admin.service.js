@@ -6,6 +6,8 @@ const bankService = require('./bank.service');
 
 const productRepo = require('../repositories/product.repository');
 
+const sellerService = require('./seller.service');
+
 const paged = async (fn, sorts, defaultSort, query, size) => {
   const pg = parsePaging(query, sorts, defaultSort, size);
   const data = await fn(pg);
@@ -21,7 +23,7 @@ exports.listApprovals = () => repo.listApprovals();
 
 exports.setSellerStatus = async (userId, status) => {
   const row = await repo.setSellerStatus(userId, status);
-  if (!row) throw new AppError('Seller not found, or KYC / a primary bank account with a cheque image is still missing', 400);
+    if (!row) throw new AppError('Seller not found, or KYC, address proof or a primary bank account with a cheque image is still missing', 400);
   return row;
 };
 
@@ -56,3 +58,5 @@ exports.getProduct = async (id) => {
   if (!product) throw new AppError('This flute is not available.', 404);
   return { product };
 };
+
+exports.proofPath = (sellerId, fileId) => sellerService.proofPath(sellerId, fileId);

@@ -15,3 +15,5 @@ export const updateBankApi = (id, formData) => api.put(`/seller/banks/${id}`, fo
 export const setPrimaryBankApi = (id) => api.patch(`/seller/banks/${id}/primary`);
 export const deleteBankApi = (id) => api.delete(`/seller/banks/${id}`);
 export const lookupIfscApi = (code) => api.get(`/seller/ifsc/${code}`);
+
+export const saveAddressProofApi = (formData) => api.put('/seller/address-proof', formData);

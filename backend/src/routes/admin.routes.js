@@ -27,4 +27,6 @@ router.patch('/products/:id/status', validate.validateId, validate(sellerStatusS
 
 router.get('/products/:id', validate.validateId, ctrl.getProduct);
 
+router.get('/sellers/:id/address-proof/:fileId', validate.validateId, ctrl.proofFile);
+
 module.exports = router;

@@ -10,7 +10,10 @@ const PROFILE_SELECT = `
          sp.perm_line1, sp.perm_line2, sp.perm_city, sp.perm_state, sp.perm_pincode, sp.perm_country,
                            u.name, u.mobile, u.email, u.name_edit_count,
          (SELECT COUNT(*)::int FROM seller_bank_accounts b
-           WHERE b.seller_id = sp.user_id AND b.cheque_file IS NOT NULL) AS bank_count
+                      WHERE b.seller_id = sp.user_id AND b.cheque_file IS NOT NULL) AS bank_count,
+         sp.ship_from, sp.addr_proof_type, sp.addr_proof_other,
+         COALESCE((SELECT json_agg(a.id ORDER BY a.position, a.id)
+                     FROM seller_address_proofs a WHERE a.seller_id = sp.user_id), '[]'::json) AS proof_ids
     FROM seller_profiles sp
     JOIN users u ON u.id = sp.user_id`;
 
@@ -35,6 +38,7 @@ exports.saveProfile = (userId, d) =>
         perm_same_as_current = $15,
         perm_line1 = $16, perm_line2 = $17, perm_city = $18, perm_state = $19,
         perm_pincode = $20, perm_country = $21,
+        ship_from = $22,
         profile_completed = TRUE,
         profile_completed_at = COALESCE(profile_completed_at, NOW())
       WHERE user_id = $1`,
@@ -45,6 +49,7 @@ exports.saveProfile = (userId, d) =>
       d.cur.line1, d.cur.line2, d.cur.city, d.cur.state, d.cur.pincode, d.cur.country,
       d.same,
       d.perm.line1, d.perm.line2, d.perm.city, d.perm.state, d.perm.pincode, d.perm.country,
+            d.shipFrom,
     ]
   );
 
@@ -59,4 +64,59 @@ exports.updateName = async (userId, name) => {
     [userId, name]
   );
   return r.rowCount > 0;
+};
+
+// Replaces the address-proof type and images. Returns { status, removed? }
+exports.saveProofs = async (userId, d) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const sp = await client.query('SELECT 1 FROM seller_profiles WHERE user_id = $1 FOR UPDATE', [userId]);
+    if (!sp.rows[0]) {
+      await client.query('ROLLBACK');
+      return { status: 'NOT_FOUND' };
+    }
+    const cur = (
+      await client.query('SELECT id, file FROM seller_address_proofs WHERE seller_id = $1 ORDER BY position, id', [userId])
+    ).rows;
+    const keep = new Set(d.keepIds.map(String));
+    const kept = cur.filter((r) => keep.has(String(r.id)));
+    const removed = cur.filter((r) => !keep.has(String(r.id)));
+    const total = kept.length + d.newFiles.length;
+    if (total > 3) {
+      await client.query('ROLLBACK');
+      return { status: 'TOO_MANY' };
+    }
+    if (total < 1) {
+      await client.query('ROLLBACK');
+      return { status: 'NO_FILE' };
+    }
+    if (removed.length) {
+      await client.query('DELETE FROM seller_address_proofs WHERE id = ANY($1::bigint[])', [removed.map((r) => r.id)]);
+    }
+    let pos = 0;
+    for (const k of kept) {
+      await client.query('UPDATE seller_address_proofs SET position = $2 WHERE id = $1', [k.id, pos]);
+      pos += 1;
+    }
+    for (const file of d.newFiles) {
+      await client.query('INSERT INTO seller_address_proofs (seller_id, file, position) VALUES ($1, $2, $3)', [userId, file, pos]);
+      pos += 1;
+    }
+    await client.query('UPDATE seller_profiles SET addr_proof_type = $2, addr_proof_other = $3 WHERE user_id = $1', [
+      userId, d.type, d.other,
+    ]);
+    await client.query('COMMIT');
+    return { status: 'OK', removed: removed.map((r) => r.file) };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+};
+
+exports.getProofFile = async (fileId, sellerId) => {
+  const { rows } = await pool.query('SELECT file FROM seller_address_proofs WHERE id = $1 AND seller_id = $2', [fileId, sellerId]);
+  return rows[0] ? rows[0].file : null;
 };

@@ -847,3 +847,14 @@ Payments FAQs
 
 Ask Ask Docs AI
 --------------------------------------
+
+10Dec2026
+See when websites get loaded, 
+-> Product Categories
+Begginer Flute, Carbon Fiber Flute, Metal Flute, Flute Accessories, Shankh Flutes, Special Effects Flutes, Western Flute 
+->Left-Right empty space
+Flute Accessories, Hindustaani Flutes, Combo Flutes, Carnatic Flutes
+
+-> In seller module enviornment after login/register, I want while filling or completing My Profile things, alongwith aadhaar input field doc, there should two images upload of this aadhaar card only in next row with Upload these 2 images-'Front section of Aadhaar card' & 'Back Side of Aadhaar card' likewise, and after Admin approval it would be done likewise, so seller could continue adding products likewise.
+Second thing- In seller module enviornment after login/register, in My Profile section , below Current Address part and Permanent Address part there should be 'Shipping From (Select any one from where you want to the pick-up of your product)' - and options are these> Current Address or Permanent Address, these both options should be with raadio button like things, any one can select likewise, so that during order request the processing of order would become easy to particular candidate address likewise. stepwise in easyway manner do, dont wrong any old thing likewise.
+-> In pgadmin database to table cart_items there should be candidate name and seller name (from which seller this particular candidate added this item) likewise i am saying. dont wrong any old , stepwise in easy way manner do. 

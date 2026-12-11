@@ -78,6 +78,13 @@ export default function AdminApprovals() {
                     {s.bank_count > 0 ? "Complete" : "Not-Complete"}
                   </span>
 
+                  <span
+                    className={`badge ${s.proof_count > 0 ? "badge-green" : "badge-orange"}`}
+                  >
+                    Address Proof{" "}
+                    {s.proof_count > 0 ? "Complete" : "Not-Complete"}
+                  </span>
+
                   <div className="row-actions">
                     {s.approval_status !== "APPROVED" && (
                       <button
@@ -85,12 +92,13 @@ export default function AdminApprovals() {
                         disabled={
                           !s.profile_completed ||
                           !s.bank_count ||
+                          !s.proof_count ||
                           busyId === s.id
                         }
                         title={
-                          s.profile_completed && s.bank_count
+                          s.profile_completed && s.bank_count && s.proof_count
                             ? ""
-                            : "Seller must complete KYC and add a bank account first"
+                            : "Seller must complete KYC, add an address proof and a bank account first"
                         }
                         onClick={() => change(s, "APPROVED")}
                       >

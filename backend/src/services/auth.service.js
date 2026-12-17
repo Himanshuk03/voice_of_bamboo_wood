@@ -24,7 +24,7 @@ const checkRole = (user, accountType) => {
   if (user.role === 'ADMIN') throw new AppError(NO_ACCOUNT, 404);
   const label = user.role === 'SELLER' ? 'Seller' : 'Candidate';
   throw new AppError(
-    `This mobile number is registered as a ${label}. Please use the ${label} option to login.`,
+    `This mobile number is already taken. Please try with different number.`,
     400
   );
 };

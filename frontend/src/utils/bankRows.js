@@ -22,19 +22,19 @@ export const checkRows = (rows) => {
     for (let i = 0; i < rows.length; i += 1) {
         const r = rows[i];
         const n = `Bank account ${i + 1}`;
-        if (!r.info) return `${n}: enter a valid IFSC code and wait for "Verified".`;
+        if (!r.info) return `${n}: Enter a valid IFSC code and wait for "Verified".`;
     const code = r.ifsc.slice(0, 4);
     if (banksSeen.has(code)) {
-      return `${n}: you already have an account of '${r.info.bank_name}'. Add different other then '${r.info.bank_name}'.`;
+      return `${n}: You already have an account of '${r.info.bank_name}'. Add different other then '${r.info.bank_name}'.`;
     }
     banksSeen.add(code);
-        if (r.holder_name.trim().length < 3) return `${n}: enter the Account Holder Name.`;
-        if (!r.id && !r.account_number) return `${n}: enter the account number.`;
+        if (r.holder_name.trim().length < 3) return `${n}: Enter the Account Holder Name.`;
+        if (!r.id && !r.account_number) return `${n}: Enter the account number.`;
         if (r.account_number && (r.account_number.length < 9 || r.account_number.length > 18)) {
-            return `${n}: account number must be 9 to 18 digits.`;
+            return `${n}: Account number must be 9 to 18 digits.`;
         }
-        if (r.account_number && r.account_number !== r.confirm) return `${n}: account numbers do not match.`;
-        if (!r.hasCheque && !r.file) return `${n}: upload the cancelled cheque image.`;
+        if (r.account_number && r.account_number !== r.confirm) return `${n}: Account numbers do not match.`;
+        if (!r.hasCheque && !r.file) return `${n}: Upload the cancelled cheque image.`;
     }
     return '';
 };

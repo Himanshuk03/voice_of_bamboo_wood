@@ -68,6 +68,7 @@ export default function OptionsPicker({ uid, value, onChange, types = [] }) {
       )}
 
       {types.length > 1 && (
+
         <div className="field">
           <label>Select Any One Flute Type *</label>
           <Radios
@@ -78,6 +79,20 @@ export default function OptionsPicker({ uid, value, onChange, types = [] }) {
           />
         </div>
       )}
+
+            <div className="field">
+        <label>Type Your Name To Be Engraved on this Flute (optional)</label>
+        <input
+          value={value.engrave_text || ''}
+          onChange={(e) => set({ engrave_text: e.target.value.replace(/[^A-Za-z0-9 .\-']/g, '').slice(0, 15) })}
+          maxLength={15}
+          placeholder="Leave blank for no engraving"
+        />
+        <small className="hint">
+          {(value.engrave_text || '').length}/15 characters. Letters, numbers, space, dot, hyphen. An engraved flute
+          cannot be returned if it arrives in good condition (see the Return Policy on the product page).
+        </small>
+      </div>
     </div>
   );
 }

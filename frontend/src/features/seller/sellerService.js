@@ -17,3 +17,8 @@ export const deleteBankApi = (id) => api.delete(`/seller/banks/${id}`);
 export const lookupIfscApi = (code) => api.get(`/seller/ifsc/${code}`);
 
 export const saveAddressProofApi = (formData) => api.put('/seller/address-proof', formData);
+
+export const ifscBanksApi = () => api.get('/seller/ifsc-data/banks');
+export const ifscStatesApi = (bank) => api.get('/seller/ifsc-data/states', { params: { bank } });
+export const ifscDistrictsApi = (params) => api.get('/seller/ifsc-data/districts', { params });
+export const ifscBranchesApi = (params) => api.get('/seller/ifsc-data/branches', { params });

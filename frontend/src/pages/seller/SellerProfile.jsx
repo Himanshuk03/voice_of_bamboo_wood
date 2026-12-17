@@ -456,7 +456,7 @@ export default function SellerProfile() {
       <div className="page-head">
         <h2>My Seller Profile</h2>
         <span className={`badge ${status === 'APPROVED' ? 'badge-green' : status === 'BLOCKED' ? 'badge-red' : 'badge-orange'}`}>
-          {status === 'APPROVED' ? 'PASS' : status === 'BLOCKED' ? 'HOLD' : 'PENDING'}
+          Your Profile Status : {status === 'APPROVED' ? 'PASS' : status === 'BLOCKED' ? 'HOLD' : 'PENDING'}
         </span>
       </div>
 

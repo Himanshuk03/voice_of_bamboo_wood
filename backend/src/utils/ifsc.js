@@ -1,7 +1,21 @@
 const AppError = require('./AppError');
+const pool = require('../config/db');
 
-// Asks the public IFSC directory. The bank and branch always come from here, never from the browser.
+// 1) Our own database (imported dataset). 2) If the code is not there, the online directory.
 exports.lookupIfsc = async (ifsc) => {
+  try {
+    const { rows } = await pool.query(
+      'SELECT ifsc, bank, branch, city, state FROM ifsc_branches WHERE ifsc = $1',
+      [ifsc]
+    );
+    if (rows[0]) {
+      const d = rows[0];
+      return { ifsc: d.ifsc, bank_name: d.bank, branch_name: d.branch, city: d.city, state: d.state };
+    }
+  } catch (err) {
+    console.error('Local IFSC lookup failed:', err.message); // fall through to the online check
+  }
+
   let res;
   try {
     res = await fetch(`https://ifsc.razorpay.com/${ifsc}`, { signal: AbortSignal.timeout(6000) });

@@ -6,7 +6,7 @@ import {
 import { getError } from '../../utils/getError';
 
 import {
-  listBanksApi, addBankApi, updateBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi, saveAddressProofApi
+  listBanksApi, addBankApi, updateBankApi, setPrimaryBankApi, deleteBankApi, lookupIfscApi, saveAddressProofApi, ifscBanksApi, ifscStatesApi, ifscDistrictsApi, ifscBranchesApi,
 } from './sellerService';
 
 const run = (fn) => async (arg, { rejectWithValue }) => {
@@ -75,3 +75,8 @@ export const saveAddressProof = createAsyncThunk(
   'seller/saveAddressProof',
   run(async (formData) => (await saveAddressProofApi(formData)).data.data.application)
 );
+
+export const fetchIfscBanks = createAsyncThunk('seller/ifscBanks', run(async () => (await ifscBanksApi()).data.data.banks));
+export const fetchIfscStates = createAsyncThunk('seller/ifscStates', run(async (bank) => (await ifscStatesApi(bank)).data.data.states));
+export const fetchIfscDistricts = createAsyncThunk('seller/ifscDistricts', run(async (p) => (await ifscDistrictsApi(p)).data.data.districts));
+export const fetchIfscBranches = createAsyncThunk('seller/ifscBranches', run(async (p) => (await ifscBranchesApi(p)).data.data.branches));

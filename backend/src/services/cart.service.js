@@ -9,9 +9,11 @@ const clean = (b) => ({
   thread_color1: b.thread_option === 'CUSTOM' ? b.thread_color1 || null : null,
   thread_color2: b.thread_option === 'CUSTOM' ? b.thread_color2 || null : null,
   flute_type: b.flute_type || null,
+  engrave_text: (b.engrave_text || '').trim() || null,
 });
 
-const hasAny = (o) => Object.values(o).some(Boolean);
+// const hasAny = (o) => Object.values(o).some(Boolean);
+const hasAny = (o) => Object.entries(o).some(([k, v]) => k !== 'engrave_text' && v);
 
 // The flute type must be one the seller offers. If only one is offered, it is chosen automatically.
 const applyType = (o, types) => {
@@ -83,3 +85,5 @@ exports.remove = async (userId, itemId) => {
   if (!removed) throw new AppError('Cart item not found.', 404);
   return decorate(await repo.getCart(userId));
 };
+
+exports.isComplete = isComplete;

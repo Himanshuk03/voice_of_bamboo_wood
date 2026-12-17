@@ -19,7 +19,7 @@ const SORTS = {
   orders: {
     date: "o.created_at",
     name: "LOWER(o.ship_name)",
-    amount: "o.total_amount",
+    amount: "(oi.price * oi.qty)",
   },
 };
 exports.SORTS = SORTS;
@@ -117,21 +117,26 @@ exports.listProducts = async (pg) => {
 
 exports.listOrders = async (pg) => {
   const { rows } = await pool.query(
-    `SELECT o.id, o.created_at, o.ship_name, o.ship_mobile, o.total_amount, o.payment_status,
-            COALESCE(SUM(oi.qty), 0)::int AS total_qty,
-            COALESCE(STRING_AGG(oi.product_name || ' x ' || oi.qty::text, ', ' ORDER BY oi.id), '-') AS items,
-            CASE
-              WHEN o.payment_status <> 'PAID' THEN o.payment_status
-              WHEN BOOL_AND(oi.status = 'DELIVERED') THEN 'DELIVERED'
-              WHEN BOOL_AND(oi.status = 'CANCELLED') THEN 'CANCELLED'
-              ELSE 'IN PROGRESS'
-            END AS order_status,
+    `SELECT oi.id, o.id AS order_id, o.created_at, o.payment_status, o.payment_method,
+            o.ship_name AS candidate_name, o.ship_mobile AS candidate_mobile, o.ship_address AS candidate_address,
+            oi.product_id, oi.product_name, oi.product_image, oi.price, oi.qty, (oi.price * oi.qty) AS line_amount,
+            oi.status AS item_status, oi.engrave_text, oi.holding_style, oi.thread_option, oi.thread_color1, oi.thread_color2, oi.flute_type,
+            oi.tracking_courier, oi.tracking_number, oi.shipped_at, oi.seller_share, oi.platform_share,
+            sp.shop_name, su.name AS seller_name, su.mobile AS seller_mobile,
+            CONCAT_WS(', ',
+              CASE WHEN sp.ship_from = 'PERMANENT' THEN sp.perm_line1 ELSE sp.cur_line1 END,
+              CASE WHEN sp.ship_from = 'PERMANENT' THEN sp.perm_line2 ELSE sp.cur_line2 END,
+              CASE WHEN sp.ship_from = 'PERMANENT' THEN sp.perm_city ELSE sp.cur_city END,
+              CASE WHEN sp.ship_from = 'PERMANENT' THEN sp.perm_state ELSE sp.cur_state END,
+              CASE WHEN sp.ship_from = 'PERMANENT' THEN sp.perm_pincode ELSE sp.cur_pincode END
+            ) AS seller_address,
             COUNT(*) OVER()::int AS total_count
-       FROM orders o
-       LEFT JOIN order_items oi ON oi.order_id = o.id
-      WHERE (o.ship_name ILIKE $1 OR o.ship_mobile ILIKE $1 OR o.id::text ILIKE $1)
-      GROUP BY o.id
-      ORDER BY ${pg.orderBy}, o.id DESC
+       FROM order_items oi
+       JOIN orders o ON o.id = oi.order_id
+       JOIN users su ON su.id = oi.seller_id
+       LEFT JOIN seller_profiles sp ON sp.user_id = oi.seller_id
+      WHERE (o.ship_name ILIKE $1 OR o.ship_mobile ILIKE $1 OR o.id::text ILIKE $1 OR oi.product_name ILIKE $1)
+      ORDER BY ${pg.orderBy}, oi.id DESC
       LIMIT $2 OFFSET $3`,
     [like(pg), pg.limit, pg.offset],
   );

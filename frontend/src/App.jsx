@@ -1,5 +1,11 @@
 import { useEffect } from "react";
-import { Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import Navbar from "./components/Navbar";
 import LoginPopup from "./components/LoginPopup";
@@ -23,15 +29,19 @@ import { fetchMe } from "./features/auth/authThunks";
 import { fetchCart } from "./features/cart/cartThunks";
 import { openDemo, clearPendingCart, setFlash } from "./app/uiSlice";
 
-import Flash from './components/Flash';
-import ProductDetail from './pages/ProductDetail';
-import { addToCart } from './features/cart/cartThunks';
+import Flash from "./components/Flash";
+import ProductDetail from "./pages/ProductDetail";
+import { addToCart } from "./features/cart/cartThunks";
+
+import Checkout from "./pages/Checkout";
+import MyOrders from "./pages/MyOrders";
+import SellerOrders from "./pages/seller/SellerOrders";
 
 // Temporary pages. We replace these one by one in later modules.
 const Placeholder = ({ title }) => (
   <div>
     <h2>{title}</h2>
-    <p>This page will be built in a later module.</p>
+    <p>Loading... Please wait</p>
   </div>
 );
 
@@ -42,8 +52,8 @@ const placeholders = [
   ["/history", "History Of Flute", null],
   ["/help", "Get Help", null],
   ["/my-profile", "My Profile", ["CANDIDATE"]],
-  ["/my-orders", "My Orders", ["CANDIDATE"]],
-  ["/seller/orders", "Order Requests", ["SELLER"]],
+  // ["/my-orders", "My Orders", ["CANDIDATE"]],
+  // ["/seller/orders", "Order Requests", ["SELLER"]],
   ["/seller/earnings", "My Earnings", ["SELLER"]],
   ["/admin/profile", "Admin Profile", ["ADMIN"]],
 ];
@@ -57,7 +67,7 @@ export default function App() {
   const userId = user?.id;
   const role = user?.role;
 
-    const navigate = useNavigate();
+  const navigate = useNavigate();
   const pendingCart = useSelector((s) => s.ui.pendingCart);
 
   useEffect(() => {
@@ -68,23 +78,38 @@ export default function App() {
     if (role === "CANDIDATE") dispatch(fetchCart());
   }, [userId, role, dispatch]);
 
-    // A guest clicked Buy Now / Add to Cart, then logged in or registered: add the flute and open the cart
+  // A guest clicked Buy Now / Add to Cart, then logged in or registered: add the flute and open the cart
   useEffect(() => {
     if (!user || !pendingCart) return;
     dispatch(clearPendingCart());
-    if (user.role !== 'CANDIDATE') {
-      dispatch(setFlash({ type: 'error', text: 'Only candidate accounts can buy flutes. Please login with a candidate account.' }));
+    if (user.role !== "CANDIDATE") {
+      dispatch(
+        setFlash({
+          type: "error",
+          text: "Only candidate accounts can buy flutes. Please login with a candidate account.",
+        }),
+      );
       return;
     }
     dispatch(addToCart(pendingCart))
       .unwrap()
       .then(() => {
-        dispatch(setFlash({ type: 'success', text: 'Welcome! The flute has been added to your cart.' }));
-        navigate('/my-cart');
+        dispatch(
+          setFlash({
+            type: "success",
+            text: "Welcome! The flute has been added to your cart.",
+          }),
+        );
+        navigate("/my-cart");
       })
       .catch((message) => {
-        dispatch(setFlash({ type: 'error', text: `The flute could not be added to your cart. ${message}` }));
-        navigate('/buy');
+        dispatch(
+          setFlash({
+            type: "error",
+            text: `The flute could not be added to your cart. ${message}`,
+          }),
+        );
+        navigate("/buy");
       });
   }, [user, pendingCart, dispatch, navigate]);
 
@@ -132,7 +157,7 @@ export default function App() {
           ))}
 
           <Route path="/buy" element={<BuyFlutes />} />
-                    <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/product/:id" element={<ProductDetail />} />
           <Route
             path="/my-cart"
             element={
@@ -141,6 +166,32 @@ export default function App() {
               </RoleRoute>
             }
           />
+
+          <Route
+            path="/checkout"
+            element={
+              <RoleRoute roles={["CANDIDATE"]}>
+                <Checkout />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/my-orders"
+            element={
+              <RoleRoute roles={["CANDIDATE"]}>
+                <MyOrders />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="/seller/orders"
+            element={
+              <RoleRoute roles={["SELLER"]}>
+                <SellerOrders />
+              </RoleRoute>
+            }
+          />
+
           <Route path="/register-seller" element={<RegisterSeller />} />
           <Route
             path="/seller/products"

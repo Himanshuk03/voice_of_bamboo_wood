@@ -2,7 +2,7 @@ const Joi = require('joi');
 
 const COLORS = ['Red', 'Green', 'Blue', 'Pink', 'Kesariyaa', 'Yellow', 'Maroon', 'Purple', 'Brown', 'White', 'Orange'];
 
-// Options chosen by the candidate (all optional when added from the card; completed later in the cart)
+// Options chosen by the candidate
 const options = {
   holding_style: Joi.string().valid('LEFT', 'RIGHT').allow('', null),
   thread_option: Joi.string().valid('DEFAULT', 'NONE', 'CUSTOM').allow('', null),
@@ -18,6 +18,11 @@ const options = {
     otherwise: Joi.any().strip(),
   }),
   flute_type: Joi.string().valid('NATURAL_KNOT_BAMBOO', 'ARTIFICIAL_CORK').allow('', null),
+
+  engrave_text: Joi.string().trim().max(15).pattern(/^[A-Za-z0-9 .\-']*$/).allow('', null).messages({
+    'string.max': 'The engraving name can have a maximum of 15 characters',
+    'string.pattern.base': "The engraving name can have letters, numbers, space, dot, hyphen and apostrophe only",
+  }),
 };
 
 exports.addSchema = Joi.object({

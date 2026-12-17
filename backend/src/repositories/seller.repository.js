@@ -121,9 +121,3 @@ exports.getProofFile = async (fileId, sellerId) => {
   return rows[0] ? rows[0].file : null;
 };
 
-// Hello, myself Himanshu. In this small clip, I demonstrated the work flow of my ongoing project "Voice Of BAmboo Wood (Music Learning & Multi Vendor Platform)", where the one who wants to learn Hindustaani Classical Flute Sangeet, they can avail tutions, purchase products, with real time transactions(this payment module is in progress).
-// I have used tech tools-  ReactJ, Vite, Redux, Node(for backend runtime enviornment for executing javascript), expressJs, PGSql, Joi- multer, jwt, and at last Razorpay is in progress.
-// It is role based- 3 roles total- 1) Candidate, 2)Seller, 3) Admin (myself).
-// In this included Seller Kyc & ifsclookup fetcing details from git site  I have downloaded file for ifsc fetching things.
-// Implemented private file storage (cheque book image/ adress proof with magic byte checks), 1- bank per IFSCrule so that seller cant add more than one bank account details under same bank. and cascading Bank- state-District Branch ifsc automatic fetching.)
-//Product catalog & cart etc. Let we start clip video demo. Thank-You.

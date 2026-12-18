@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCart } from '../features/cart/cartThunks';
 import { fetchProducts } from '../features/products/productThunks';
-import { createPaymentOrder, verifyPayment } from '../features/orders/orderThunks';
+import { createPaymentOrder, verifyPayment, reportPaymentFailed } from '../features/orders/orderThunks';
 import { setFlash } from '../app/uiSlice';
 import { loadRazorpay } from '../utils/loadRazorpay';
 import { INDIA_STATES, citiesOf } from '../utils/indiaLocations';
 import { optionsText } from '../utils/fluteOptions';
+import { UPI_RE } from '../utils/payInfo';
 import { imageUrl } from '../utils/imageUrl';
 import { money } from '../utils/format';
 
@@ -21,6 +22,7 @@ export default function Checkout() {
     ship_name: user?.name || '', ship_email: '', ship_line1: '', ship_line2: '',
     ship_state: '', ship_city: '', ship_pincode: '',
   });
+  const [upi, setUpi] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
@@ -35,10 +37,16 @@ export default function Checkout() {
 
   const bad = items.filter((i) => !i.available || i.stock < 1 || i.quantity > i.stock || !i.options_complete);
   const total = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
+  const upiTrim = upi.trim();
+  const upiBad = upiTrim.length > 0 && !UPI_RE.test(upiTrim);
 
   const pay = async (e) => {
     e.preventDefault();
     setError('');
+    if (upiBad) {
+      setError('Please enter a valid UPI ID (example: name@okaxis), or leave it blank.');
+      return;
+    }
     paidRef.current = false;
     setBusy(true);
 
@@ -69,6 +77,12 @@ export default function Checkout() {
       return;
     }
 
+    const prefill = { name: form.ship_name.trim(), contact: user.mobile, email: form.ship_email.trim() };
+    if (upiTrim) {
+      prefill.method = 'upi';
+      prefill.vpa = upiTrim;
+    }
+
     const rzp = new window.Razorpay({
       key: order.key_id,
       amount: order.amount,
@@ -76,13 +90,22 @@ export default function Checkout() {
       name: 'Voice of Bamboo Wood',
       description: 'Flute purchase',
       order_id: order.razorpay_order_id,
-      prefill: { name: form.ship_name.trim(), contact: user.mobile, email: form.ship_email.trim() },
+      prefill,
       theme: { color: '#2f6b3a' },
+      // UPI is shown first; the other methods are still available
+      config: {
+        display: {
+          blocks: { upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] } },
+          sequence: ['block.upi'],
+          preferences: { show_default_blocks: true },
+        },
+      },
       modal: {
         ondismiss: () => {
           if (paidRef.current) return;
           setBusy(false);
-          setError('Payment was cancelled. Your cart is safe. You can try again.');
+          setError('Payment was cancelled, so your order was not placed. Your cart is safe. You can try again.');
+          dispatch(reportPaymentFailed({ razorpay_order_id: order.razorpay_order_id, reason: 'Payment window was closed' }));
         },
       },
       handler: async (resp) => {
@@ -102,7 +125,9 @@ export default function Checkout() {
       },
     });
     rzp.on('payment.failed', (r) => {
-      setError(`Payment failed: ${(r.error && r.error.description) || 'please try another payment method.'}`);
+      const why = (r.error && r.error.description) || 'please try another payment method.';
+      setError(`Payment failed: ${why}`);
+      dispatch(reportPaymentFailed({ razorpay_order_id: order.razorpay_order_id, reason: `Payment failed: ${why}`.slice(0, 200) }));
     });
     rzp.open();
   };
@@ -185,6 +210,23 @@ export default function Checkout() {
             </div>
           </div>
 
+          <h3 className="form-section">Pay with UPI (optional)</h3>
+          <div className="field">
+            <label>UPI ID</label>
+            <input
+              value={upi}
+              onChange={(e) => setUpi(e.target.value.replace(/\s/g, ''))}
+              maxLength={100}
+              placeholder="e.g. name@okaxis"
+              autoComplete="off"
+            />
+            {upiBad && <small className="msg-error-text">Enter a valid UPI ID like name@okaxis</small>}
+            <small className="hint">
+              Type your UPI ID to pay with UPI directly. You will approve the request in your UPI app. You can also
+              leave this blank and choose UPI, card, netbanking or wallet in the Razorpay window.
+            </small>
+          </div>
+
           {bad.length > 0 && (
             <p className="msg msg-error">
               Some flutes in your cart need attention (unavailable, low stock or options not selected).{' '}
@@ -197,7 +239,7 @@ export default function Checkout() {
             {busy ? 'Please wait...' : `Pay ${money(total)} securely`}
           </button>
           <small className="hint">
-            You can pay by UPI, card, netbanking or wallet in the secure Razorpay window. We never see your card or UPI details.
+            Payments are processed by Razorpay. We never see your card details or UPI PIN.
           </small>
         </form>
 

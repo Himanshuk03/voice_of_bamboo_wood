@@ -932,3 +932,12 @@ a {
 .row-new { background: #f1faf3; }
 .ship-form { display: flex; flex-direction: column; gap: 5px; min-width: 170px; }
 .ship-form input { padding: 6px 8px; border: 1px solid #ccc; border-radius: 6px; font: inherit; font-size: 0.85rem; }
+
+/* ---------- Module 7b-1: payment details ---------- */
+.pay-box { margin-top: 8px; padding: 8px 10px; background: #fcfaf5; border: 1px solid #e6e0d2; border-radius: 8px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 2px; }
+.pay-box span { color: #777; margin-right: 6px; }
+.pay-cell { min-width: 190px; }
+.pay-detail { margin-top: 6px; padding: 8px; background: #fcfaf5; border: 1px solid #e6e0d2; border-radius: 8px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 3px; white-space: normal; }
+.pay-row { display: flex; justify-content: space-between; gap: 10px; }
+.pay-row span { color: #777; }
+.pay-row strong { text-align: right; word-break: break-all; }

@@ -93,10 +93,24 @@ const refundOutOfStock = async (order, pay) => {
     }
 };
 
+// A safe summary of how the candidate paid (no full card numbers are ever received)
+const infoOf = (pay) => ({
+    method: pay.method || null,
+    vpa: pay.vpa || null,
+    bank: pay.bank || null,
+    wallet: pay.wallet || null,
+    card_network: (pay.card && pay.card.network) || null,
+    card_last4: (pay.card && pay.card.last4) || null,
+    card_type: (pay.card && pay.card.type) || null,
+    email: pay.email || null,
+    contact: pay.contact || null,
+    razorpay_created_at: pay.created_at || null,
+});
+
 // Shared by the browser confirmation and the webhook
 const complete = async (pay) => {
     const result = await repo.finalizePaid(pay.order_id, {
-        id: pay.id, amount: pay.amount, fee: pay.fee, tax: pay.tax, method: pay.method,
+        id: pay.id, amount: pay.amount, fee: pay.fee, tax: pay.tax, method: pay.method, info: infoOf(pay),
     });
     if (result.status === 'OUT_OF_STOCK') await refundOutOfStock(result.order, pay);
     if (result.status === 'AMOUNT_MISMATCH') console.error('Amount mismatch for order', pay.order_id);
@@ -153,4 +167,9 @@ exports.handleWebhook = async (rawBody, signature) => {
         const pay = evt.payload && evt.payload.payment && evt.payload.payment.entity;
         if (pay && pay.status === 'captured' && pay.order_id) await complete(pay);
     }
+};
+
+// The browser reports that the payment window was closed or the payment failed
+exports.failed = async (user, b) => {
+    await repo.noteFailedAttempt(b.razorpay_order_id, user.id, b.reason || 'Payment was not completed');
 };

@@ -1,16 +1,43 @@
-# React + Vite
+Voice of Bamboo Wood - Frontend
+Frontend code for my Voice of Bamboo Wood project (a multi-vendor flute store and classical flute learning platform).
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+What I Used
+React.js with Vite
 
-Currently, two official plugins are available:
+Redux Toolkit
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React Router
 
-## React Compiler
+Axios
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+HTML, CSS, Bootstrap
 
-## Expanding the ESLint configuration
+Razorpay Checkout (loadRazorpay.js)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Main Folders (frontend/src)
+components/ - ReturnPolicy.jsx, OptionsPicker, Flash
+
+features/orders/ - orderService.js, orderSlice.js, orderThunks.js
+
+pages/ - Checkout.jsx, seller/BranchFinder.jsx, seller/SellerOrders.jsx
+
+utils/ - fluteOptions.js, imageUrl.js, indiaLocations.js, loadRazorpay.js, useBuy.js
+
+App.jsx, index.css
+
+Features Done So Far
+Separate views for Candidate, Seller, and Admin
+
+Flute option selection (holding style, thread colors, Natural Knot Bamboo / Artificial Cork)
+
+Optional custom name engraving on flutes (max 15 characters)
+
+Cart for both guests and logged-in users
+
+Checkout page with shipping address, optional UPI ID field, and Razorpay popup
+
+My Orders page for candidates and Order Requests page for sellers (SellerOrders.jsx)
+
+Bank → State → District → Branch IFSC finder (BranchFinder.jsx)
+
+Return policy section (ReturnPolicy.jsx)

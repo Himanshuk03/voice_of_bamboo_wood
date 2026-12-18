@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import {
-    createPaymentOrderApi, verifyPaymentApi, myOrdersApi, sellerOrdersApi, shipItemApi, deliverItemApi,
+    createPaymentOrderApi, verifyPaymentApi, myOrdersApi, sellerOrdersApi, shipItemApi, deliverItemApi, paymentFailedApi,
 } from './orderService';
 import { getError } from '../../utils/getError';
 
@@ -44,3 +44,12 @@ export const deliverItem = createAsyncThunk(
         return id;
     })
 );
+
+// Fire and forget: failing to record a note must never disturb the candidate
+export const reportPaymentFailed = createAsyncThunk('orders/reportFailed', async (payload) => {
+    try {
+        await paymentFailedApi(payload);
+    } catch {
+        /* ignore */
+    }
+});

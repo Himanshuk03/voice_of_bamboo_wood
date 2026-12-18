@@ -33,3 +33,8 @@ exports.shipSchema = Joi.object({
             'string.pattern.base': 'Tracking number can have letters, digits, spaces, - and / only',
         }),
 });
+
+exports.failedSchema = Joi.object({
+    razorpay_order_id: Joi.string().pattern(/^order_[A-Za-z0-9]+$/).required(),
+    reason: Joi.string().trim().max(200).allow('').default(''),
+});

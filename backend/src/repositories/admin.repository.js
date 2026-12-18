@@ -117,7 +117,9 @@ exports.listProducts = async (pg) => {
 
 exports.listOrders = async (pg) => {
   const { rows } = await pool.query(
-    `SELECT oi.id, o.id AS order_id, o.created_at, o.payment_status, o.payment_method,
+        `SELECT oi.id, o.id AS order_id, o.created_at, o.payment_status, o.payment_method,
+            o.total_amount, o.paid_at, o.payment_note, o.razorpay_order_id, o.razorpay_payment_id,
+            o.razorpay_fee, o.razorpay_tax, o.payment_info,
             o.ship_name AS candidate_name, o.ship_mobile AS candidate_mobile, o.ship_address AS candidate_address,
             oi.product_id, oi.product_name, oi.product_image, oi.price, oi.qty, (oi.price * oi.qty) AS line_amount,
             oi.status AS item_status, oi.engrave_text, oi.holding_style, oi.thread_option, oi.thread_color1, oi.thread_color2, oi.flute_type,

@@ -109,9 +109,14 @@ exports.finalizePaid = async (razorpayOrderId, pay) => {
         await client.query(
             `UPDATE orders
           SET payment_status = 'PAID', razorpay_payment_id = $2, payment_method = $3,
-              razorpay_fee = $4, razorpay_tax = $5, paid_at = NOW(), payment_note = NULL
+              razorpay_fee = $4, razorpay_tax = $5, paid_at = NOW(), payment_note = NULL,
+              payment_info = $6::jsonb
         WHERE id = $1`,
-            [order.id, pay.id, pay.method || null, feePaise == null ? null : feePaise / 100, taxPaise / 100]
+            [
+                order.id, pay.id, pay.method || null,
+                feePaise == null ? null : feePaise / 100, taxPaise / 100,
+                pay.info ? JSON.stringify(pay.info) : null,
+            ]
         );
 
         // The split is saved only when Razorpay reported its fee. Otherwise the payout step fills it later.
@@ -161,6 +166,7 @@ exports.listForCandidate = async (userId) => {
     const { rows } = await pool.query(
         `SELECT o.id, o.total_amount, o.payment_status, o.payment_method, o.payment_note, o.paid_at, o.created_at,
             o.ship_name, o.ship_mobile, o.ship_address,
+            o.razorpay_order_id, o.razorpay_payment_id, o.payment_info,
             json_agg(json_build_object(
               'id', oi.id, 'product_id', oi.product_id, 'name', oi.product_name, 'image', oi.product_image,
               'price', oi.price, 'qty', oi.qty, 'status', oi.status,
@@ -172,7 +178,8 @@ exports.listForCandidate = async (userId) => {
             ) ORDER BY oi.id) AS items
        FROM orders o
        JOIN order_items oi ON oi.order_id = o.id
-      WHERE o.candidate_id = $1 AND o.payment_status IN ('PAID','REFUNDED')
+      WHERE o.candidate_id = $1
+        AND NOT (o.payment_status = 'FAILED' AND o.payment_note = 'Replaced by a newer checkout')
       GROUP BY o.id
       ORDER BY COALESCE(o.paid_at, o.created_at) DESC, o.id DESC
       LIMIT 100`,
@@ -223,3 +230,11 @@ exports.markDelivered = async (itemId, sellerId, returnDays) => {
     );
     return rows[0];
 };
+
+// Remember why an unpaid attempt stopped (window closed, payment failed...)
+exports.noteFailedAttempt = (razorpayOrderId, userId, note) =>
+    pool.query(
+        `UPDATE orders SET payment_note = $3
+      WHERE razorpay_order_id = $1 AND candidate_id = $2 AND payment_status = 'PENDING'`,
+        [razorpayOrderId, userId, note]
+    );

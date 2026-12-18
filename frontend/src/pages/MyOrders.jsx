@@ -3,10 +3,15 @@ import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchMyOrders } from '../features/orders/orderThunks';
 import { optionsText } from '../utils/fluteOptions';
+import { payText } from '../utils/payInfo';
 import { imageUrl } from '../utils/imageUrl';
 import { money, fmtDateTime } from '../utils/format';
 
+const notPlaced = (o) => o.payment_status === 'PENDING' || o.payment_status === 'FAILED';
+
+// New orders green, delivered green, not placed / cancelled / refunded red, others orange
 const overall = (o) => {
+  if (notPlaced(o)) return { label: 'ORDER NOT PLACED', cls: 'order-cancelled', badge: 'badge-red' };
   if (o.payment_status === 'REFUNDED') return { label: 'REFUNDED', cls: 'order-cancelled', badge: 'badge-red' };
   const st = o.items.map((i) => i.status);
   if (st.every((s) => s === 'CANCELLED')) return { label: 'CANCELLED', cls: 'order-cancelled', badge: 'badge-red' };
@@ -42,15 +47,25 @@ export default function MyOrders() {
 
       {orders.map((o) => {
         const st = overall(o);
+        const np = notPlaced(o);
         return (
           <div className={`order-card ${st.cls}`} key={o.id}>
             <div className="order-head">
               <div>
-                <strong>Order #{o.id}</strong>
+                <strong>{np ? `Attempt #${o.id}` : `Order #${o.id}`}</strong>
                 <small> · {fmtDateTime(o.paid_at || o.created_at)}</small>
               </div>
               <span className={`badge ${st.badge}`}>{st.label}</span>
             </div>
+
+            {np && (
+              <p className="msg msg-error">
+                Your order was not placed because the payment was not completed
+                {o.payment_note ? ` (${o.payment_note})` : ''}. Your cart is safe, so you can try again. If any amount
+                was deducted from your account, it is confirmed or refunded automatically. Please contact support with
+                attempt number #{o.id} if it does not reach you in 5 to 7 working days.
+              </p>
+            )}
 
             {o.items.map((i) => (
               <div className="order-line" key={i.id}>
@@ -68,7 +83,7 @@ export default function MyOrders() {
                   )}
                   {i.delivered_at && <small>Delivered on {fmtDateTime(i.delivered_at)}</small>}
                 </div>
-                <span className={`badge ${itemBadge[i.status]}`}>{i.status}</span>
+                {!np && <span className={`badge ${itemBadge[i.status]}`}>{i.status}</span>}
               </div>
             ))}
 
@@ -77,12 +92,20 @@ export default function MyOrders() {
                 Deliver to: {o.ship_name}, {o.ship_mobile}, {o.ship_address}
               </small>
               <strong>
-                {o.payment_status === 'REFUNDED' ? 'Refunded ' : 'Paid '}
-                {money(o.total_amount)}
-                {o.payment_method ? ` via ${o.payment_method.toUpperCase()}` : ''}
+                {np ? `Not paid: ${money(o.total_amount)}` : `${o.payment_status === 'REFUNDED' ? 'Refunded' : 'Paid'} ${money(o.total_amount)}`}
               </strong>
             </div>
-            {o.payment_note && <small className="hint">{o.payment_note}</small>}
+
+            {!np && (
+              <div className="pay-box">
+                <div><span>Paid via</span> {payText(o.payment_method, o.payment_info)}</div>
+                {o.paid_at && <div><span>Paid on</span> {fmtDateTime(o.paid_at)}</div>}
+                {o.razorpay_payment_id && <div><span>Payment reference (Razorpay)</span> {o.razorpay_payment_id}</div>}
+                {o.razorpay_order_id && <div><span>Razorpay order ID</span> {o.razorpay_order_id}</div>}
+                <div><span>Our order number</span> #{o.id}</div>
+              </div>
+            )}
+            {!np && o.payment_note && <small className="hint">{o.payment_note}</small>}
           </div>
         );
       })}

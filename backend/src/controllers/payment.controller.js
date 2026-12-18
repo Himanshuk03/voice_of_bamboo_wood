@@ -27,3 +27,12 @@ exports.webhook = async (req, res) => {
         res.status(err.status || 500).json({ success: false });
     }
 };
+
+exports.failed = async (req, res, next) => {
+    try {
+        await paymentService.failed(req.user, req.body);
+        success(res, {}, 'Noted');
+    } catch (err) {
+        next(err);
+    }
+};

@@ -436,7 +436,7 @@ export default function SellerProducts() {
         <p className="msg msg-info">
           Thank you for registering
           {application?.shop_name ? ` "${application.shop_name}"` : ""}. Your
-          seller account is waiting for admin approval. The "Add your Product
+          seller account is waiting for "VOICE OF BAMBOO (VOBW)" approval. The "Add your Product
           now" button turns on as soon as you are approved.
         </p>
       )}
@@ -462,7 +462,7 @@ export default function SellerProducts() {
                   <small>{p.type}</small>
                   <span className={`badge ${STATUS_CLASS[p.approval_status]}`}>
                     {p.approval_status === "PENDING"
-                      ? "Waiting for admin approval"
+                      ? "Waiting for 'VOICE OF BAMBOO WOOD (VOBW)' approval"
                       : p.approval_status === "APPROVED"
                         ? "Approved: visible to buyers"
                         : "On HOLD: hidden from buyers"}

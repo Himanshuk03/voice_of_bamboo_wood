@@ -463,14 +463,14 @@ export default function SellerProfile() {
       {!application.profile_completed && (
         <p className="msg msg-info">
           You can Add Products only after completion of your Seller Profile. Please complete your profile as soon as
-          possible so that admin can approve your seller account.
+          possible so that 'VOICE OF BAMBOO WOOD (VOBW)' can approve your seller account.
         </p>
       )}
       {application.profile_completed && status === 'PENDING' && (
         <p className="msg msg-info">
           {application.bank_count > 0
-            ? 'Your profile is submitted. Waiting for admin approval.'
-            : 'Profile saved. Please add a bank account with its cancelled cheque image below. Admin can approve you only after that.'}
+            ? 'Your profile is submitted. Waiting for "VOICE OF BAMBOO WOOD (VOBW)" approval.'
+            : 'Profile saved. Please add a bank account with its cancelled cheque image below. "VOICE OF BAMBOO WOOD (VOBW)" can approve you only after that.'}
         </p>
       )}
 

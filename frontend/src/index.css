@@ -941,3 +941,8 @@ a {
 .pay-row { display: flex; justify-content: space-between; gap: 10px; }
 .pay-row span { color: #777; }
 .pay-row strong { text-align: right; word-break: break-all; }
+
+/* ---------- Module 7b-2: candidate profile, email ---------- */
+.email-box { display: flex; flex-direction: column; gap: 10px; }
+.email-box .field { align-items: flex-start; }
+.email-box .field input { width: 100%; }

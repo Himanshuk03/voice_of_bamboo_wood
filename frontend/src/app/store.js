@@ -8,6 +8,8 @@ import cartReducer from '../features/cart/cartSlice';
 
 import orderReducer from '../features/orders/orderSlice';
 
+import candidateReducer from '../features/candidate/candidateSlice';
+
 export const store = configureStore({
   reducer: {
     auth: authReducer,
@@ -17,5 +19,6 @@ export const store = configureStore({
     products: productReducer,
     cart: cartReducer,
     orders: orderReducer,
+    candidate: candidateReducer,
   },
 });

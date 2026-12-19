@@ -81,7 +81,7 @@ export default function SellerOrders() {
       </div>
       {error && <p className="msg msg-error">{error}</p>}
       {loading && items.length === 0 && <p>Loading...</p>}
-      {!loading && !error && items.length === 0 && <p>No orders yet. Paid orders from candidates appear here, newest first.</p>}
+      {!loading && !error && items.length === 0 && <p>No orders yet.</p>}
 
       {items.length > 0 && (
         <div className="table-wrap">

@@ -39,6 +39,8 @@ app.use('/api/cart', require('./routes/cart.routes'));
 app.use('/api/payments', require('./routes/payment.routes'));
 app.use('/api/orders', require('./routes/order.routes'));
 
+app.use('/api/candidate', require('./routes/candidate.routes'));
+
 app.use((req, res) => res.status(404).json({ success: false, message: 'Route not found' }));
 app.use(errorHandler);
 

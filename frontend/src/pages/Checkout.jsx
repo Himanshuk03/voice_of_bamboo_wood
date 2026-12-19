@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchCart } from '../features/cart/cartThunks';
 import { fetchProducts } from '../features/products/productThunks';
+import { fetchCandidateProfile } from '../features/candidate/candidateThunks';
 import { createPaymentOrder, verifyPayment, reportPaymentFailed } from '../features/orders/orderThunks';
 import { setFlash } from '../app/uiSlice';
 import { loadRazorpay } from '../utils/loadRazorpay';
@@ -17,24 +18,41 @@ export default function Checkout() {
   const navigate = useNavigate();
   const { user } = useSelector((s) => s.auth);
   const { items, loading } = useSelector((s) => s.cart);
+  const { profile, loaded: profileLoaded } = useSelector((s) => s.candidate);
 
   const [form, setForm] = useState({
-    ship_name: user?.name || '', ship_email: '', ship_line1: '', ship_line2: '',
-    ship_state: '', ship_city: '', ship_pincode: '',
+    ship_name: user?.name || '', ship_line1: '', ship_line2: '', ship_state: '', ship_city: '', ship_pincode: '',
   });
   const [upi, setUpi] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState('');
   const paidRef = useRef(false);
+  const filledRef = useRef(false);
 
   useEffect(() => {
     dispatch(fetchCart());
+    dispatch(fetchCandidateProfile());
   }, [dispatch]);
+
+  // Fill the delivery address from My Profile (only once, so later typing is kept)
+  useEffect(() => {
+    if (!profile || filledRef.current) return;
+    filledRef.current = true;
+    setForm({
+      ship_name: profile.name || '',
+      ship_line1: profile.addr_line1 || '',
+      ship_line2: profile.addr_line2 || '',
+      ship_state: profile.addr_state || '',
+      ship_city: profile.addr_city || '',
+      ship_pincode: profile.addr_pincode || '',
+    });
+  }, [profile]);
 
   const cities = useMemo(() => citiesOf(form.ship_state), [form.ship_state]);
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
+  const emailOk = !!(profile && profile.email && profile.email_verified);
   const bad = items.filter((i) => !i.available || i.stock < 1 || i.quantity > i.stock || !i.options_complete);
   const total = items.reduce((sum, i) => sum + Number(i.price) * i.quantity, 0);
   const upiTrim = upi.trim();
@@ -43,6 +61,10 @@ export default function Checkout() {
   const pay = async (e) => {
     e.preventDefault();
     setError('');
+    if (!emailOk) {
+      setError('Please add and verify your email in My Profile before paying.');
+      return;
+    }
     if (upiBad) {
       setError('Please enter a valid UPI ID (example: name@okaxis), or leave it blank.');
       return;
@@ -62,7 +84,6 @@ export default function Checkout() {
       order = await dispatch(
         createPaymentOrder({
           ship_name: form.ship_name.trim(),
-          ship_email: form.ship_email.trim(),
           ship_line1: form.ship_line1.trim(),
           ship_line2: form.ship_line2.trim(),
           ship_state: form.ship_state,
@@ -77,7 +98,7 @@ export default function Checkout() {
       return;
     }
 
-    const prefill = { name: form.ship_name.trim(), contact: user.mobile, email: form.ship_email.trim() };
+    const prefill = { name: form.ship_name.trim(), contact: user.mobile, email: profile.email };
     if (upiTrim) {
       prefill.method = 'upi';
       prefill.vpa = upiTrim;
@@ -92,7 +113,6 @@ export default function Checkout() {
       order_id: order.razorpay_order_id,
       prefill,
       theme: { color: '#2f6b3a' },
-      // UPI is shown first; the other methods are still available
       config: {
         display: {
           blocks: { upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] } },
@@ -132,7 +152,7 @@ export default function Checkout() {
     rzp.open();
   };
 
-  if (loading && items.length === 0) return <p>Loading...</p>;
+  if ((loading && items.length === 0) || !profileLoaded) return <p>Loading...</p>;
 
   if (items.length === 0) {
     return (
@@ -154,6 +174,12 @@ export default function Checkout() {
 
       {confirming && <p className="msg msg-info">Confirming your payment. Please do not close or refresh this page...</p>}
 
+      {!emailOk && (
+        <p className="msg msg-error">
+          A verified email is compulsory to buy. <Link to="/my-profile" className="link-btn">Add and verify your email in My Profile</Link>
+        </p>
+      )}
+
       <div className="cart-layout">
         <form className="checkout-form" onSubmit={pay}>
           <h3 className="form-section">Delivery address</h3>
@@ -167,8 +193,9 @@ export default function Checkout() {
               <input value={user.mobile} disabled readOnly />
             </div>
             <div className="field span2">
-              <label>Email (optional)</label>
-              <input type="email" value={form.ship_email} onChange={set('ship_email')} maxLength={150} />
+              <label>Email</label>
+              <input value={profile?.email || 'Not added yet'} disabled readOnly />
+              {emailOk && <span className="badge badge-green">✔ Verified</span>}
             </div>
             <div className="field span2">
               <label>Address Line 1 *</label>
@@ -222,8 +249,7 @@ export default function Checkout() {
             />
             {upiBad && <small className="msg-error-text">Enter a valid UPI ID like name@okaxis</small>}
             <small className="hint">
-              Type your UPI ID to pay with UPI directly. You will approve the request in your UPI app. You can also
-              leave this blank and choose UPI, card, netbanking or wallet in the Razorpay window.
+              You can also leave this blank and choose UPI (QR or app), card, netbanking or wallet in the Razorpay window.
             </small>
           </div>
 
@@ -235,12 +261,10 @@ export default function Checkout() {
           )}
           {error && <p className="msg msg-error">{error}</p>}
 
-          <button className="btn btn-primary update-btn" disabled={busy || bad.length > 0}>
+          <button className="btn btn-primary update-btn" disabled={busy || bad.length > 0 || !emailOk}>
             {busy ? 'Please wait...' : `Pay ${money(total)} securely`}
           </button>
-          <small className="hint">
-            Payments are processed by Razorpay. We never see your card details or UPI PIN.
-          </small>
+          <small className="hint">Payments are processed by Razorpay. We never see your card details or UPI PIN.</small>
         </form>
 
         <div className="cart-summary">

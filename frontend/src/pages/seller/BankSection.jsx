@@ -55,7 +55,7 @@ export default function BankSection({ rows, setRows, primaryKey, setPrimaryKey, 
       </p>
 
       {rows.length === 0 && (
-        <p className="msg msg-info">No bank account yet. Admin can approve your seller account only after you add one.</p>
+        <p className="msg msg-info">No bank account yet. "VOICE OF BAMBOO WOOD (VOBW)" can approve your seller account only after you add one.</p>
       )}
 
       {rows.map((r, i) => (

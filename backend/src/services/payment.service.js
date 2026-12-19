@@ -5,6 +5,8 @@ const repo = require('../repositories/order.repository');
 const { isComplete } = require('./cart.service');
 const { isValidLocation } = require('../utils/locations');
 
+const candidateRepo = require('../repositories/candidate.repository');
+
 const safeEqual = (a, b) => {
     const x = Buffer.from(String(a));
     const y = Buffer.from(String(b));
@@ -17,6 +19,11 @@ const sign = (secret, text) => crypto.createHmac('sha256', secret).update(text).
 exports.createOrder = async (user, body) => {
     if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
         throw new AppError('Payments are not set up yet. Please contact support.', 503);
+    }
+
+    const profile = await candidateRepo.getProfile(user.id);
+    if (!profile || !profile.email || !profile.email_verified) {
+        throw new AppError('Please add and verify your email in My Profile before buying.', 400);
     }
 
     const items = await repo.getCheckoutItems(user.id);
@@ -62,7 +69,7 @@ exports.createOrder = async (user, body) => {
         total: (totalPaise / 100).toFixed(2),
         name: body.ship_name,
         mobile: user.mobile, // always the logged-in account's mobile
-        email: body.ship_email,
+        email: profile.email,
         address,
         line1: body.ship_line1,
         line2: body.ship_line2,

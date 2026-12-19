@@ -37,6 +37,8 @@ import Checkout from "./pages/Checkout";
 import MyOrders from "./pages/MyOrders";
 import SellerOrders from "./pages/seller/SellerOrders";
 
+import MyProfile from "./pages/MyProfile";
+
 // Temporary pages. We replace these one by one in later modules.
 const Placeholder = ({ title }) => (
   <div>
@@ -51,7 +53,7 @@ const placeholders = [
   ["/courses", "Courses", null],
   ["/history", "History Of Flute", null],
   ["/help", "Get Help", null],
-  ["/my-profile", "My Profile", ["CANDIDATE"]],
+  // ["/my-profile", "My Profile", ["CANDIDATE"]],
   // ["/my-orders", "My Orders", ["CANDIDATE"]],
   // ["/seller/orders", "Order Requests", ["SELLER"]],
   ["/seller/earnings", "My Earnings", ["SELLER"]],
@@ -163,6 +165,15 @@ export default function App() {
             element={
               <RoleRoute roles={["CANDIDATE"]}>
                 <MyCart />
+              </RoleRoute>
+            }
+          />
+
+          <Route
+            path="/my-profile"
+            element={
+              <RoleRoute roles={["CANDIDATE"]}>
+                <MyProfile />
               </RoleRoute>
             }
           />
